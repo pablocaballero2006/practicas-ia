@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Huerto en 21 semanas</title>
+<meta name="claude:search" content="Plan interactivo de un huerto escolar de 20 m² en un instituto de Madrid, de enero a mayo de 2027. Una regla de semanas hace crecer las plantas en un plano a escala, cambia las tareas de los cuatro grupos, que se pueden marcar como hechas, y el riesgo de helada. Incluye calendario de cultivos tipo Gantt, presupuesto con casillas y lista de la compra copiable. Parecido a un cuaderno de campo o plano de agrónomo, con tema claro y oscuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Plano de agrónomo: pasillo claro, tierra y hoja; el amarillo solo marca cosecha y la semana elegida. Atkinson Hyperlegible por legibilidad en proyector y para alumnado con baja visión. */
+:root{--ink:#18231d;--paper:#eef0ea;--card:#f8f9f5;--pas:#e1e5da;--soil:#d8ccb8;--leaf:#24683f;--onleaf:#fff;--sprout:#7fb069;--sun:#f0a400;--onsun:#18231d;--frost:#2a5aa8;--bad:#9b2a20;--mute:#47544d;--line:#b9c0b2;--d:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--b:"Atkinson Hyperlegible",system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e4eae1;--paper:#111814;--card:#18221c;--pas:#1c2721;--soil:#4b3f2f;--leaf:#5cb27a;--onleaf:#0c1410;--sprout:#9ccc7e;--sun:#f3b63a;--frost:#86aef0;--bad:#f08a7e;--mute:#a7b3ab;--line:#34443a;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e4eae1;--paper:#111814;--card:#18221c;--pas:#1c2721;--soil:#4b3f2f;--leaf:#5cb27a;--onleaf:#0c1410;--sprout:#9ccc7e;--sun:#f3b63a;--frost:#86aef0;--bad:#f08a7e;--mute:#a7b3ab;--line:#34443a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--b);transition:background .3s}
+main,header,footer{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--d);font-weight:900;line-height:.95;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.2rem,4.5vw,3.2rem)}h3{font-weight:700}
+p{margin:0;max-width:65ch}a{color:var(--frost)}
+button,input{font:inherit;color:inherit;cursor:pointer}
+.bt{min-height:44px;padding:0 16px;background:var(--card);border:2px solid var(--ink);border-radius:4px;font-weight:700;transition:background .15s,color .15s,transform .1s}
+.bt:hover{background:var(--ink);color:var(--paper)}.bt:active{transform:translateY(1px)}
+.bt.pri{background:var(--ink);color:var(--paper)}.bt.pri:hover{background:var(--leaf);border-color:var(--leaf);color:var(--onleaf)}
+:focus-visible{outline:3px solid var(--frost);outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.sc{overflow-x:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+section{margin-top:96px;scroll-margin-top:110px}
+.lead{margin-top:12px;font-size:1.08rem}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<style>
+header{padding-top:52px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px 40px;align-items:end}
+h1{font-size:clamp(3.2rem,9vw,7rem);letter-spacing:-.01em}
+header>div>p{margin-top:16px;font-size:1.15rem}
+.hoy{border:2px solid var(--ink);border-radius:4px;padding:16px;background:var(--card);animation:in .6s var(--ease) .2s both}
+.hoy b{display:block;font:900 3rem/1 var(--d)}.hoy p{margin:4px 0 12px}
+.fi{grid-column:1/-1;display:flex;flex-wrap:wrap;margin:8px 0 0;border-top:2px solid var(--ink)}
+.fi div{flex:1 1 150px;padding:12px 16px 0 0}
+.fi dt{color:var(--mute);font-size:.9rem}
+.fi dd{margin:0;font:900 2.4rem/1.1 var(--d);font-variant-numeric:tabular-nums}
+@media (max-width:760px){header{grid-template-columns:1fr}}
+</style>
+<div>
+<h1>Un huerto de 20 m² en 21 semanas</h1>
+<p>Instituto público de Madrid, del 11 de enero al 31 de mayo de 2027. Mueve la regla y mira crecer cada bancal, qué hace cada grupo y qué riesgo de helada hay.</p>
+</div>
+<div class="hoy" id="hoy"></div>
+<dl class="fi">
+<div><dt>Patio</dt><dd data-n="20" data-u=" m²"></dd></div>
+<div><dt>Superficie de cultivo</dt><dd data-n="10.56" data-u=" m²"></dd></div>
+<div><dt>Gasto con IVA</dt><dd data-n="134.9" data-u=" €"></dd></div>
+<div><dt>Remanente sobre 150 €</dt><dd data-n="15.1" data-u=" €"></dd></div>
+<div><dt>Sesiones con clase</dt><dd data-n="20" data-u="" data-i="1"></dd></div>
+</dl>
+</header>
+<main>
+
+<section id="plano" aria-labelledby="t-plano" style="margin-top:40px">
+<style>
+.rg{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);padding:12px 0 8px;border-bottom:2px solid var(--ink)}
+.rg-top{display:flex;gap:10px;align-items:center}
+.rg-top .bt{min-width:44px;padding:0 12px}
+#wk{flex:1;min-width:0;height:44px;accent-color:var(--leaf)}
+.wl{font:900 1.6rem/1 var(--d);min-width:4.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.tk{display:grid;grid-template-columns:repeat(21,1fr);gap:2px;list-style:none;margin:2px 0 0;padding:0;font-size:.72rem;color:var(--mute);cursor:pointer}
+.tk li{height:24px;border-top:4px solid var(--line);padding-top:2px;white-space:nowrap;transition:border-color .2s}
+.tk li:hover{border-top-color:var(--mute)}
+.tk li.ss{background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 6px)}
+.tk li.pu{border-top-style:dashed;border-top-color:var(--mute)}
+.tk li.dn{border-top-color:var(--leaf)}
+.tk li.on{border-top:8px solid var(--sun);color:var(--ink);font-weight:700}
+.hint{font-size:.85rem;color:var(--mute);margin-top:4px}.hint kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--card)}
+.ins{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:28px}
+#plan{width:100%;height:auto;display:block;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+#plan .pas{fill:var(--pas)}#plan .gr{stroke:var(--line);stroke-width:1}
+#plan .bd{fill:var(--soil);stroke:var(--ink);stroke-width:2}#plan .cp{fill:var(--soil);stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+#plan text{font:13px var(--b);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+#plan .m{fill:var(--mute);font-size:12px}#plan .o{stroke:var(--card)}#plan .n{font-weight:700}
+.c .hit{fill:transparent;cursor:pointer;transition:stroke .2s}
+.c circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--f,0));transition:transform .55s var(--ease),fill .4s;fill:var(--leaf);pointer-events:none}
+.c[data-s="1"] circle{fill:var(--sprout)}.c[data-s="3"] circle{fill:var(--sun);stroke:var(--onsun);stroke-width:1}
+.c text{transition:opacity .3s;pointer-events:none}.c[data-on="0"]{pointer-events:none}.c[data-on="0"] text{opacity:0}
+.c.sel .hit{stroke:var(--frost);stroke-width:4;stroke-dasharray:8 5}
+.c:focus-visible{outline:none}.c:focus-visible .hit{stroke:var(--frost);stroke-width:4}
+.c:hover .hit{stroke:var(--ink);stroke-width:2}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.9rem;color:var(--mute)}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.fch{margin-top:18px;border-top:2px solid var(--ink);padding-top:14px}
+.fch h3{font-size:2rem}.fch p{margin-top:4px;color:var(--mute)}
+.fch dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0 0}.fch dt{color:var(--mute)}.fch dd{margin:0}
+.pn.fl{animation:in .35s var(--ease)}
+.pn h2{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.pn h2 b{font-size:clamp(4.5rem,11vw,8rem);line-height:.8}.pn h2 span{font-weight:700;font-size:clamp(1.5rem,3vw,2.1rem)}
+.hito{margin-top:10px;font-size:1.25rem;font-weight:700}
+.ban{margin-top:14px;padding:12px 14px;border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(45deg,var(--pas) 0 6px,var(--card) 6px 12px)}
+.tu{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.tu b{background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:3px}
+.gp{list-style:none;margin:12px 0 0;padding:0}
+.gp li{display:grid;grid-template-columns:3rem 1fr auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);transition:opacity .25s}
+.gp li>b{font:900 1.8rem/1 var(--d);text-align:center;border:2px solid var(--ink);border-radius:4px;padding:3px 0}
+.gp li.g>b{background:var(--sun);color:var(--onsun);border-color:var(--sun)}
+.gp small{display:block;color:var(--mute)}
+.gp label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.88rem;color:var(--mute);cursor:pointer}
+.gp input{width:20px;height:20px;accent-color:var(--leaf)}
+.gp li:has(input:checked)>span{opacity:.55;text-decoration:line-through}
+.info{margin-top:14px;display:grid;gap:8px}.info p{padding-left:12px;border-left:4px solid var(--line)}.info p.h{border-left-color:var(--sun)}.info p.c{border-left-color:var(--frost)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#prog{color:var(--mute);font-size:.92rem}
+@media (max-width:900px){.ins{grid-template-columns:1fr}.tk{font-size:0}}
+</style>
+<h2 id="t-plano" class="vh">Plano y regla de semanas</h2>
+<div class="rg">
+<div class="rg-top">
+<button class="bt" id="prev" type="button" aria-label="Semana anterior">‹</button>
+<label for="wk" class="vh">Semana del huerto</label>
+<input id="wk" type="range" min="0" max="20" value="0">
+<button class="bt" id="next" type="button" aria-label="Semana siguiente">›</button>
+<span class="wl" id="wl" aria-hidden="true"></span>
+<button class="bt" id="play" type="button">Reproducir</button>
+</div>
+<ol class="tk" id="tk" aria-hidden="true"></ol>
+<p class="hint">Teclas <kbd>←</kbd> <kbd>→</kbd> para cambiar de semana. La raya verde marca las semanas con los cuatro grupos al día.</p>
+</div>
+<div class="ins">
+<div>
+<svg id="plan" viewBox="-44 -30 630 456" role="img" aria-label="Plano a escala del patio de 5 por 4 metros. Cada punto es una planta en su marco real; crecen según la semana elegida."></svg>
+<div class="lg"><span><i style="background:var(--sprout)"></i>recién sembrado</span><span><i style="background:var(--leaf)"></i>creciendo</span><span><i style="background:var(--sun);border:1px solid var(--onsun)"></i>en cosecha</span><span>cuadrícula de 1 m, norte arriba</span></div>
+<div class="fch" id="fch" aria-live="polite"></div>
+</div>
+<div class="pn" id="pn"></div>
+</div>
+</section>
+
+<section id="cultivos" aria-labelledby="t-cul">
+<style>
+.gt{--lab:10rem;position:relative;min-width:720px;display:grid;grid-template-columns:var(--lab) repeat(21,1fr);grid-auto-rows:34px;align-items:center;margin-top:20px}
+.gh{font-size:.75rem;color:var(--mute);text-align:center}.gh:first-child{text-align:left}
+.gn{grid-column:1;text-align:left;background:none;border:0;padding:4px 8px 4px 0;min-height:34px;font-weight:700;border-radius:3px}
+.gn:hover,.gn.sel{color:var(--frost);text-decoration:underline}
+.sw{justify-self:center;width:12px;height:12px;border-radius:50%;border:2px solid var(--leaf);background:var(--sprout)}
+.gw{height:8px;background:var(--leaf);border-radius:2px;margin:0 2px}
+.ha{height:22px;background:var(--sun);border:1px solid var(--onsun);border-radius:3px;margin:0 2px}
+.gt>i{position:absolute;top:0;bottom:0;pointer-events:none}
+.gss{left:calc(var(--lab) + (100% - var(--lab)) * 10 / 21);width:calc((100% - var(--lab)) / 21);background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 7px);opacity:.7;z-index:-1}
+.gl{width:3px;margin-left:-1.5px;background:var(--ink);left:calc(var(--lab) + (100% - var(--lab)) * (var(--w,0) + .5) / 21);transition:left .4s var(--ease)}
+#cul td:first-child button{min-height:36px;border:0;background:none;font-weight:700;text-align:left;padding:0;text-decoration:underline;text-underline-offset:3px}
+#cul tbody tr{transition:background .2s}#cul tr.sel{background:var(--card)}
+.p{display:inline-block;padding:1px 8px;border:1px solid var(--ink);border-radius:3px;white-space:nowrap;font-size:.9rem}
+.p.s2{background:var(--leaf);color:var(--onleaf);border-color:var(--leaf)}.p.s3{background:var(--sun);color:var(--onsun);border-color:var(--onsun)}.p.s1{border-style:dashed}.p.s4{color:var(--mute);border-color:var(--line)}
+#cul td{min-width:92px}
+</style>
+<h2 id="t-cul">Calendario de cultivos</h2>
+<p class="lead">Todas las cosechas terminan antes del 1 de junio. El punto es la siembra, la línea fina el crecimiento y el bloque amarillo la cosecha. La raya vertical sigue la semana elegida; la franja rayada es Semana Santa.</p>
+<div class="sc"><div class="gt" id="gt"></div></div>
+<div class="sc" style="margin-top:36px"><table id="cul"><thead><tr><th>Cultivo</th><th>Variedad</th><th>Formato</th><th>Bancal y m²</th><th>Marco</th><th>Siembra o trasplante</th><th>Cosecha</th><th>Semana elegida</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:14px">Zanahoria y cebolleta comparten bancal porque cada una confunde a la mosca de la otra. El rábano crece entre las lechugas y sale antes de estorbar. Las habas atraen el pulgón negro y se despuntan en abril para que no pase a la lechuga.</p>
+</section>
+
+<section id="presupuesto" aria-labelledby="t-pre">
+<style>
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:44px;margin-top:22px;align-items:start}
+.tkt{list-style:none;margin:0;padding:0}
+.tkt h3{font-size:1.6rem;margin:22px 0 4px}.tkt li:first-child h3{margin-top:0}
+.tkt label{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px dotted var(--mute);min-height:44px;cursor:pointer;transition:opacity .2s}
+.tkt input{width:20px;height:20px;accent-color:var(--leaf)}
+.tkt small{display:block;color:var(--mute)}.tkt .u{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.tkt label:has(input:not(:checked)){opacity:.5}.tkt label:has(input:not(:checked)) .u{text-decoration:line-through}
+.tot{position:sticky;top:120px;border:2px solid var(--ink);border-radius:4px;padding:20px;background:var(--card)}
+.tot output{display:block;font:900 3.6rem/1 var(--d);font-variant-numeric:tabular-nums}
+.bar{height:24px;border:2px solid var(--ink);border-radius:3px;margin:14px 0 6px;background:var(--pas);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .5s var(--ease),background .3s}
+.bar.over i{background:var(--bad)}
+.tot .acts{margin-top:14px}
+@media (max-width:860px){.pr{grid-template-columns:1fr}.tot{position:static;order:-1}}
+</style>
+<h2 id="t-pre">Presupuesto: 150 € con IVA</h2>
+<p class="lead">Precios orientativos de catálogo en Leroy Merlin, Verdecora y viveros, sin consultar hoy en tienda. Desmarca lo que el centro ya tenga y mira cuánto margen queda.</p>
+<div class="pr">
+<div id="tkt"></div>
+<aside class="tot"><p>Total marcado</p><output id="tt" for="tkt"></output><div class="bar" id="bar" role="img" aria-label="Gasto sobre 150 euros"><i></i></div><p id="tm"></p>
+<div class="acts"><button class="bt pri" id="cpl" type="button">Copiar lista de la compra</button><button class="bt" id="rst" type="button">Marcar todo</button></div></aside>
+</div>
+<p style="margin-top:20px">A coste 0 €: azadas, rastrillos y regaderas del centro, palés para el compost, cartón y hojas para los pasillos, paja para acolchar, dos garrafas de 25 L recicladas y pinzas de la ropa.</p>
+</section>
+
+<section id="heladas" aria-labelledby="t-hel">
+<style>
+.hl{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:44px;margin-top:22px}
+.th{border:2px solid var(--ink);border-radius:4px;padding:20px;align-self:start;background:var(--card)}
+.th output{display:block;font:900 5.5rem/1 var(--d);font-variant-numeric:tabular-nums;transition:color .3s}
+.th[data-c="r"] output{color:var(--frost)}
+#tmp{width:100%;height:44px;accent-color:var(--frost)}
+.sem{margin-top:12px;padding:10px 12px;border-left:10px solid var(--leaf);background:var(--pas);border-radius:0 4px 4px 0;transition:border-color .3s}
+.th[data-c="a"] .sem{border-color:var(--sun)}.th[data-c="r"] .sem{border-color:var(--frost)}
+.sem b{font:900 1.6rem/1.1 var(--d);display:block}
+.ok{color:var(--leaf);font-weight:700}.no{color:var(--bad);font-weight:700}
+@media (max-width:860px){.hl{grid-template-columns:1fr}}
+</style>
+<h2 id="t-hel">Helada de esta semana</h2>
+<p class="lead">Marca la mínima que da AEMET para Madrid. La tabla usa los cultivos que hay en tierra en <b id="hw"></b>.</p>
+<div class="hl">
+<div class="th" id="th"><label for="tmp">Mínima prevista</label><output id="to" for="tmp"></output><input id="tmp" type="range" min="-8" max="10" value="1"><div class="sem" id="sm" aria-live="polite"></div></div>
+<div class="sc"><table id="ht"><thead><tr><th>Cultivo</th><th>Aguanta</th><th>Sin manta</th><th>Con manta</th></tr></thead><tbody></tbody></table><p style="margin-top:10px;font-size:.92rem;color:var(--mute)">La manta de 17 g/m² sube unos 2 °C bajo los arcos. Valores orientativos; las flores de fresa se queman hacia 0 °C.</p></div>
+</div>
+</section>
+
+<section id="riesgos" aria-labelledby="t-rie">
+<style>
+.rs{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:22px}
+.rs ol{margin:10px 0 0;padding-left:1.3rem}.rs li{margin-top:7px}
+.rs h3{font-size:1.7rem}
+@media (max-width:860px){.rs{grid-template-columns:1fr}}
+</style>
+<h2 id="t-rie">Semana Santa, puentes y plagas</h2>
+<div class="rs">
+<div>
+<h3>Días sin sesión</h3>
+<div class="sc" style="margin-top:8px"><table><thead><tr><th>Periodo</th><th>Sin clase</th><th>Medidas</th></tr></thead><tbody id="pe"></tbody></table></div>
+</div>
+<div>
+<h3>Protocolo de Semana Santa, sesión del 15/03</h3>
+<ol>
+<li>Riego profundo de todos los bancales a 15 L/m²: unos 160 L, 13 regaderas de 12 L.</li>
+<li>Acolchado con paja u hojas secas de 5 cm, sin tapar el cuello de las plantas.</li>
+<li>Arcos y manta con lastre en todos los bancales.</li>
+<li>Goteo por gravedad con 2 garrafas de 25 L elevadas 1 m, ajustadas para vaciarse en unos 4 días.</li>
+<li>Visitas de 15 minutos el martes 23/03 y el lunes 29/03, con permiso de dirección y un adulto: rellenar garrafas, revisar la manta y regar si el suelo está seco a 5 cm.</li>
+<li>Si el centro está cerrado: el riego profundo, el acolchado y la manta guardan la humedad de 10 a 14 días en marzo. Por eso la acelga se trasplanta el 30/03.</li>
+</ol>
+</div>
+</div>
+<h3 style="margin-top:40px;font-size:1.7rem">Plagas de primavera con alumnos de secundaria</h3>
+<p style="margin-top:6px">Los alumnos solo aplastan, recogen o lavan con agua. Cualquier producto lo aplica el docente, con guantes, al atardecer y sin alumnos en el patio.</p>
+<div class="sc" style="margin-top:10px"><table><thead><tr><th>Plaga</th><th>Dónde y cuándo</th><th>Prevención</th><th>Alumnos</th><th>Solo docente</th></tr></thead><tbody id="pl"></tbody></table></div>
+</section>
+
+</main>
+<footer style="padding-top:64px;padding-bottom:56px">
+<style>footer p{color:var(--mute);margin-top:8px}</style>
+<h3 style="font-size:1.7rem">Supuestos</h3>
+<p>Patio rectangular de 5 × 4 m con el norte arriba. Sesión semanal de 120 min en lunes; si el lunes no es lectivo (15/02, 29/03 y 03/05) pasa al martes. En cada sesión dos grupos trabajan 45 min en bancales mientras los otros dos hacen la estación de apoyo, y se cambian. Las tareas marcadas y el presupuesto se guardan solo en este navegador.</p>
+<p>Calendario escolar 2026-27 de la Comunidad de Madrid: <a href="https://www.micole.net/articulos/escolarizacion-y-eleccion-de-centro/guia-para-elegir-colegio/calendario-escolar-2026-2027-en-la-comunidad-de-madrid">Micole</a> y <a href="https://www.madrid.es/UnidadesDescentralizadas/EducacionyJuventud/CentrosEducativosMunicipales/EscuelaDeCeramicaDeMoncloa/ficheros/Calendario%20Escolar%202026-2027.pdf">Ayuntamiento de Madrid</a>. Confirma los puentes con el calendario de tu centro.</p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<style>#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:4px;font-weight:700;transition:transform .35s var(--ease),visibility .35s;z-index:9;max-width:calc(100% - 32px)}#toast.on{transform:translate(-50%,0);visibility:visible}</style>
+
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NC=[5,11,16]; // lunes no lectivo (15/02, 29/03, 03/05): la sesión pasa al martes
+const dt=i=>new Date(2027,0,11+7*i+(NC.includes(i)?1:0));
+const z2=n=>String(n).padStart(2,'0'),fl=i=>z2(dt(i).getDate())+'/'+z2(dt(i).getMonth()+1);
+const lg=i=>dt(i).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const L=['sin sembrar','siembra','crece','cosecha','retirado'];
+// nombre, variedad, formato, bancal, rectángulo, m², marco, siembra, cosecha desde, hasta (índice de semana), mínima °C, separación de puntos en el plano [x,y] m, intercalado
+const C=[
+['Habas','Aguadulce supersimonia','Semilla remojada 24 h','B1','B1',1.76,'2 filas a 30 cm, 20 cm entre plantas (22)',0,18,20,-4,[.2,.3]],
+['Guisante','Lincoln','Semilla','B2','B2n',1.32,'2 filas a 25 cm, semilla cada 6 cm',3,17,20,-3,[.1,.25]],
+['Lechuga','Reina de Mayo','Plantel','B2','B2s',1.32,'2 filas a 30 cm, 35 cm entre plantas (12)',6,14,15,-2,[.35,.3]],
+['Rábano 1.º','Redondo escarlata','Semilla','B2','B2s',0,'Entre las filas de lechuga, 4 cm entre plantas',6,12,13,-2,[.1,.6],1],
+['Zanahoria','Parisina (redonda)','Semilla','B3','B3a',1.32,'3 filas a 20 cm; aclarar a 4 cm',4,17,20,-2,[.1,.2]],
+['Cebolleta','Stuttgarter','Bulbillos','B3','B3b',1.32,'3 filas a 20 cm, 10 cm entre bulbos',7,18,20,-5,[.1,.2]],
+['Espinaca','Gigante de invierno','Semilla','B4','B4',1.76,'4 filas a 20 cm; aclarar a 8-10 cm',1,9,12,-6,[.1,.2]],
+['Fresa','Camarosa','Planta de raíz desnuda','B5','B5a',0.88,'2 filas a 30 cm, 30 cm entre plantas (8)',1,17,20,0,[.27,.3]],
+['Acelga','Verde de penca blanca','Plantel','B5','B5b',0.64,'40 × 40 cm (4 plantas)',11,18,20,-2,[.4,.4]],
+['Caléndula','Pacific Beauty','Semilla','B5','B5c',0.24,'2 filas a 15 cm (6 plantas)',8,18,20,-3,[.15,.25]],
+['Lechuga 2.º ciclo','Reina de Mayo','Plantel','B4','B4a',0.88,'25 × 27 cm (12 plantas)',12,18,20,-2,[.27,.25]],
+['Rábano 2.º','Redondo escarlata','Semilla','B4','B4b',0.88,'Fila cada 15 cm, 4 cm entre plantas',13,17,18,-2,[.1,.15]],
+['Rábano 3.º','Redondo escarlata','Semilla','B2','B2s',1.32,'Fila cada 15 cm, 4 cm entre plantas',15,19,20,-2,[.1,.15]]
+].map(([n,v,fm,bed,k,m2,mk,s,a,b,t,g,int])=>({n,v,fm,bed,k,m2,mk,s,a,b,t,g,int}));
+const st=(c,w)=>w<c.s?0:w==c.s?1:w<c.a?2:w<=c.b?3:4;
+const grow=(c,w)=>[0,.22,.22+.68*(w-c.s)/(c.a-c.s),1,0][st(c,w)];
+const m2s=c=>c.m2?String(c.m2).replace('.',',')+' m²':'intercalado';
+// x, y, ancho, alto en metros (x al este, y al sur)
+const R={B1:[0,0,2.2,.8],B2n:[0,1.4,2.2,.6],B2s:[0,2,2.2,.6],B3a:[2.8,1.4,2.2,.6],B3b:[2.8,2,2.2,.6],B4:[0,3.2,2.2,.8],B4a:[0,3.2,1.1,.8],B4b:[1.1,3.2,1.1,.8],B5a:[2.8,3.2,1.1,.8],B5b:[3.9,3.2,.8,.8],B5c:[4.7,3.2,.3,.8]};
+const BD=[['B1',0,0,2.2,.8],['B2',0,1.4,2.2,1.2],['B3',2.8,1.4,2.2,1.2],['B4',0,3.2,2.2,.8],['B5',2.8,3.2,2.2,.8],['Compost',2.8,0,2.2,.8]];
+const W=[
+['Suelo y habas','Azada a 25 cm, compost y fibra; sembrar habas. Estación: replantear con cuerda y estacas','Azada, compost y fibra. Estación: rotular bancales','Azada, compost y fibra. Estación: termómetro y cuaderno de campo','Azada, compost y fibra. Estación: montar compostera con palés','A: riego de B5 y lectura del termómetro'],
+['Espinaca y fresas','Arcos de caña y manta sobre B1. Estación: cartón y hojas en pasillos','Rastrillar B2','Rastrillar B3 y quitar piedras. Estación: escribir etiquetas','Sembrar espinaca (4 filas); arcos y manta','B: preparar B5 y plantar 8 fresas'],
+['Mantenimiento de invierno','Tutor perimetral de cañas y cuerda; escarda','Mullir B2 y marcar filas de guisante','Mullir B3 y marcar filas de zanahoria','Revisar manta y humedad de B4','C: acolchar fresas con paja'],
+['Guisantes','Escarda; vigilar nacimiento de habas (hacia el 05/02)','Sembrar guisantes y clavar cañas','Preparar manta para la zanahoria','Riego y escarda de B4','D: riego de B5 si el suelo está seco'],
+['Zanahoria y previo al puente','Acolchar B1','Resembrar fallos de guisante','Sembrar 3 filas de zanahoria; manta','Riego profundo y acolchado de B4','A: riego profundo de B5 antes del puente'],
+['Aclareo de espinaca','Escarda','Buscar caracoles; riego','Comprobar manta; riego fino','Aclarar espinaca a 8-10 cm','B: revisar B5 tras el puente'],
+['Lechuga y rábano','Escarda y riego','Trasplantar 12 lechugas y sembrar rábano entre filas; manta','Escarda ligera y riego','Riego de B4','C: B5 con manta de noche'],
+['Cebolleta y tutores','Atar habas a la cuerda','Entutorar guisantes con cañas y cuerda','Plantar cebolleta en 3 filas','Aclareo final de espinaca','D: escarda de B5'],
+['Caléndula y aclareo','Escarda y riego','Escarda y riego','Aclarar zanahoria a 4 cm','Riego; vigilar espinaca','A: sembrar caléndula en B5'],
+['Primera cosecha y blindaje para Semana Santa','Acolchar B1 con paja (5 cm); arcos con lastre; riego profundo (26 L)','Riego profundo de B2 (40 L) y goteo por gravedad','Riego profundo de B3 (40 L); acolchar','Cosechar espinaca; riego profundo de B4 (26 L)','B: acolchar y regar B5 (26 L); reparto de visitas'],
+['Semana Santa','Sin sesión','Sin sesión','Sin sesión','Sin sesión','V: visitas voluntarias el martes 23/03 y el lunes 29/03'],
+['Vuelta y acelga','Buscar pulgón; quitar manta de día','Buscar caracoles; riego','Aclareo de B3 si hace falta','Cosechar espinaca','C: trasplantar 4 acelgas en B5'],
+['Cambio de ciclo en B4','Riego y escarda','Cosechar rábanos (1.º)','Escarda y riego','Cosechar el resto de espinaca; 1 saco de compost; trasplantar 12 lechugas','D: B5 sin cambios'],
+['Rábano y despunte','Despuntar habas (pulgón)','Cosechar rábanos restantes','Escarda y riego','Sembrar rábano en la mitad libre de B4','A: quitar manta de B5 de día; de noche hasta el 15/04'],
+['Primeras lechugas','Contar pulgones y mariquitas','Cosechar 6 lechugas','Aclarar cebolleta si está densa','Riego y escarda','B: paja bajo las fresas'],
+['Cambio de ciclo en B2','Escarda','Cosechar 6 lechugas; sembrar rábano (3.º)','Riego y escarda','Riego','C: riego profundo de B5 antes del puente'],
+['Antes de cosechar','Comprobar vainas','Quitar manta; comprobar guisantes','Riego','Riego','D: revisar caracoles en B5'],
+['Cosecha 1','Primeras vainas tiernas (8 cm)','Cosechar guisantes','Arranque de prueba de zanahoria','Cosechar rábano (2.º)','A: primeras fresas maduras'],
+['Cosecha 2','Cosechar habas','Cosechar guisantes','Cosechar zanahoria y cebolleta','Cosechar lechuga y rábano','B: fresas, acelga y caléndula'],
+['Cosecha principal','Cosechar habas','Cosechar guisantes y rábano (3.º)','Cosechar zanahoria y cebolleta','Cosechar el resto de lechuga','C: fresas, acelga y caléndula'],
+['Cierre','Cosecha final de B1; retirar cultivos al compost','Cosecha final de B2 y retirada','Cosecha final de B3 y retirada','Cosecha final de B4 y retirada','D: cosecha final de B5; pesada y degustación']
+];
+// categoría, concepto, cantidad, precio, tienda, cuándo, semanas en que debe estar comprado
+const B=[
+['Suelo','Compost vegetal, saco de 50 L',8,4.95,'Leroy Merlin o Verdecora','6 antes del 11/01 y 2 en febrero',[0,3]],
+['Suelo','Fibra de coco, bloque de 5 kg',2,4.5,'Verdecora o Leroy Merlin','antes del 11/01',[0]],
+['Semillas','Habas Aguadulce supersimonia, 100 g',1,2.5,'Vivero o casa de semillas','antes del 11/01',[0]],
+['Semillas','Guisante Lincoln, 100 g',1,2.5,'Vivero o casa de semillas','antes del 29/01',[3]],
+['Semillas','Espinaca Gigante de invierno',1,1.6,'Vivero o casa de semillas','antes del 18/01',[1]],
+['Semillas','Zanahoria Parisina',1,1.8,'Vivero o casa de semillas','antes del 05/02',[4]],
+['Semillas','Rábano Redondo escarlata, 10 g (3 siembras)',1,1.6,'Vivero o casa de semillas','del 19 al 21/02',[6]],
+['Semillas','Caléndula Pacific Beauty',1,1.6,'Vivero o casa de semillas','antes del 08/03',[8]],
+['Plantas','Plantel de lechuga Reina de Mayo, bandeja de 12',2,3.5,'Vivero o Verdecora','del 19 al 21/02 y del 02 al 04/04',[6,12]],
+['Plantas','Plantel de acelga, bandeja de 6',1,2.5,'Vivero o Verdecora','del 27 al 29/03',[11]],
+['Plantas','Fresa Camarosa de raíz desnuda, pack de 10',1,7.5,'Vivero o Verdecora','reservar y recoger el 15/01',[1]],
+['Plantas','Bulbillos de cebolla Stuttgarter, 500 g',1,3.5,'Vivero o Leroy Merlin','antes del 26/02',[7]],
+['Frío','Manta térmica de 17 g/m², rollo de 2 × 10 m',2,8.5,'Leroy Merlin o Verdecora','uno antes del 11/01 y otro antes del 29/01',[0,3]],
+['Frío','Cañas de bambú de 150 cm, pack de 25',2,6.5,'Leroy Merlin o Verdecora','uno antes del 11/01 y otro en febrero',[0,3]],
+['Rótulos','Cuerda de yute, 50 m',1,3.5,'Leroy Merlin','antes del 11/01',[0]],
+['Rótulos','Etiquetas de madera, pack de 100',1,2.5,'Verdecora','antes del 11/01',[0]],
+['Rótulos','Rotulador permanente resistente al agua',1,1.8,'Papelería o Leroy Merlin','antes del 11/01',[0]],
+['Riego y control','Kit de goteo de 4 mm para garrafa',1,9.5,'Leroy Merlin o Verdecora','antes del 15/03',[9]],
+['Riego y control','Termómetro digital de mínima y máxima',1,6.9,'Leroy Merlin o supermercado','antes del 11/01',[0]]
+];
+const PE=[['Puente de febrero','del 08/02 al 16/02 (8 días)','Riego profundo el 08/02 (10 L/m²), acolchado y manta. Sin visitas.'],['Semana Santa','del 15/03 al 30/03 (15 días)','El protocolo de la lista de al lado.'],['Puente de mayo','del 26/04 al 04/05 (8 días)','Riego profundo el 26/04 (15 L/m²), paja y goteo con una garrafa de 25 L.']];
+const PL=[['Pulgón','Habas, guisante, lechuga y acelga; abril y mayo','Caléndula en B5, despunte de habas el 12/04, sin exceso de compost','Chorro de agua, aplastar con guantes, contar pulgones y mariquitas','Jabón potásico al 2 % con más de 10 pulgones por brote'],['Caracoles y babosas','Lechuga, acelga y guisante joven; marzo a mayo, tras lluvia','Cáscara de huevo triturada o café molido alrededor; regar por la mañana','Trampas de tablón húmedo revisadas al empezar cada sesión; recogida con guantes','Fosfato férrico con más de 5 por m²'],['Orugas','Lechuga, acelga y espinaca; abril y mayo','Manta sobre la lechuga hasta el 15/04; mirar el envés de las hojas','Recoger orugas y puestas a mano y soltarlas fuera del huerto','Bacillus thuringiensis con más de 3 orugas por lechuga']];
+
+// comprobaciones de las cifras del plan
+const area=BD.reduce((s,b)=>s+b[3]*b[4],0)+.6*4+2*.6*4.4,cult=BD.slice(0,5).reduce((s,b)=>s+b[3]*b[4],0),gasto=B.reduce((s,b)=>s+b[2]*b[3],0);
+console.assert(Math.abs(area-20)<1e-9,'el patio no suma 20 m²');
+console.assert(Math.abs(C.filter(c=>c.s<12).reduce((s,c)=>s+c.m2,0)-cult)<1e-9,'los cultivos no llenan los bancales');
+console.assert(Math.abs(gasto-134.9)<1e-9,'presupuesto distinto de 134,90 €');
+console.assert(C.every(c=>c.s<c.a&&c.a<=c.b&&dt(c.b)<new Date(2027,5,1)),'alguna cosecha pasa del 1 de junio');
+
+// estado guardado en este navegador
+const K='huerto-2027',S={w:0,off:[],dn:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const hw=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?Math.min(20,Math.max(0,m[1]-1)):null};
+if(hw()!==null)S.w=hw();
+let sel=0;
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2600)};
+const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){toast('El navegador no dejó copiar. Selecciona el texto a mano.')}};
+
+// cifras de cabecera: un único momento de entrada
+$$('.fi dd').forEach(el=>{const v=+el.dataset.n,f=x=>(el.dataset.i?Math.round(x):x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}))+el.dataset.u;
+if(RM){el.textContent=f(v);return}const t0=performance.now(),k=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=f(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(k)};requestAnimationFrame(k)});
+
+// tarjeta de hoy
+(()=>{const t=new Date();t.setHours(0,0,0,0);const d=Math.round((dt(0)-t)/864e5),wi=Math.floor((t-dt(0))/6048e5);
+const [big,txt,go]=d>0?[d+(d==1?' día':' días'),'para la primera sesión, el lunes 11 de enero. Remoja las habas el domingo 10.',0]:t<=new Date(2027,4,31)?['S'+(wi+1),'Esta es la semana del huerto en curso.',wi]:['Terminado','El huerto cerró el 31 de mayo de 2027.',20];
+$('#hoy').innerHTML=`<p>${d>0?'Faltan':'Hoy'}</p><b>${big}</b><p>${txt}</p><button class="bt pri" type="button" id="gohoy">${d>0?'Ver el primer día':'Ir a esta semana'}</button>`;
+$('#gohoy').onclick=()=>{setW(go);$('#plano').scrollIntoView({behavior:RM?'auto':'smooth'})}})();
+
+// plano: cada punto es una planta en su marco real
+const svg=$('#plan'),P=100;
+let h=`<rect class="pas" width="500" height="400"/>`+[1,2,3,4].map(i=>`<line class="gr" x1="${i*P}" y1="0" x2="${i*P}" y2="400"/>`).join('')+[1,2,3].map(i=>`<line class="gr" x1="0" y1="${i*P}" x2="500" y2="${i*P}"/>`).join('')
++BD.map(([n,x,y,w,hh])=>`<rect class="${n=='Compost'?'cp':'bd'}" x="${x*P}" y="${y*P}" width="${w*P}" height="${hh*P}" rx="3"/>`).join('')
++BD.map(([n,x,y,w,hh])=>`<text class="m o" x="${x?x*P+w*P+8:-8}" y="${(y+hh/2)*P+4}" text-anchor="${x?'start':'end'}">${n}</text>`).join('')
++`<text class="m o" x="250" y="-12" text-anchor="middle">5,0 m</text><text class="m o" x="-30" y="205" text-anchor="middle" transform="rotate(-90 -30 205)">4,0 m</text>`;
+C.forEach((c,i)=>{const [x,y,w,hh]=R[c.k],[sx,sy]=c.g,nx=Math.max(1,Math.floor(w/sx+1e-9)),ny=Math.max(1,Math.floor(hh/sy+1e-9)),x0=x+(w-(nx-1)*sx)/2,y0=y+(hh-(ny-1)*sy)/2,r=Math.min(sx,sy)*P*.42;
+let d='';for(let a=0;a<nx;a++)for(let b=0;b<ny;b++){const cx=(x0+a*sx)*P;d+=`<circle cx="${cx.toFixed(1)}" cy="${((y0+b*sy)*P).toFixed(1)}" r="${r.toFixed(1)}" style="transition-delay:${Math.round(cx*.45)}ms"/>`}
+h+=`<g class="c" data-i="${i}" role="button"><rect class="hit" x="${x*P}" y="${y*P}" width="${w*P}" height="${hh*P}" rx="3"/>${d}${c.int||w<.6?'':`<text class="n" x="${x*P+7}" y="${y*P+17}">${c.n.split(' ')[0]}</text><text class="m" x="${x*P+7}" y="${y*P+32}"></text>`}</g>`});
+svg.innerHTML=h;
+const pick=e=>{const g=e.target.closest('.c[data-on="1"]');if(g){sel=+g.dataset.i;draw()}};
+svg.addEventListener('click',pick);svg.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+
+// regla de semanas
+const tk=$('#tk'),r=$('#wk');
+tk.innerHTML=W.map((_,i)=>{const m=i&&dt(i-1).getMonth()==dt(i).getMonth()?'':dt(i).toLocaleDateString('es-ES',{month:'short'});return `<li class="${i==10?'ss':NC.includes(i)?'pu':''}">${m}</li>`}).join('');
+tk.addEventListener('click',e=>{const li=e.target.closest('li');if(li)setW([...tk.children].indexOf(li))});
+r.addEventListener('input',()=>setW(+r.value));
+$('#prev').onclick=()=>setW(S.w-1);$('#next').onclick=()=>setW(S.w+1);
+function setW(w){w=Math.min(20,Math.max(0,w));if(w==S.w&&+r.value==w&&draw.done)return;S.w=w;r.value=w;save();try{history.replaceState(null,'','#s'+(w+1))}catch(e){}draw(1)}
+addEventListener('hashchange',()=>{const w=hw();if(w!==null)setW(w)});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight'){e.preventDefault();setW(S.w+1)}if(e.key=='ArrowLeft'){e.preventDefault();setW(S.w-1)}});
+let tm=null;const pb=$('#play');if(RM)pb.hidden=true;
+const stop=()=>{clearInterval(tm);tm=null;pb.textContent='Reproducir'};
+pb.onclick=()=>{if(tm)return stop();pb.textContent='Parar';if(S.w==20)setW(0);tm=setInterval(()=>{setW(S.w+1);if(S.w==20)stop()},1200)};
+
+// calendario de cultivos
+const gt=$('#gt');
+gt.innerHTML=`<span class="gh" style="grid-row:1;grid-column:1">Semana</span>`+W.map((_,i)=>`<span class="gh" style="grid-row:1;grid-column:${i+2}">${i+1}</span>`).join('')
++C.map((c,i)=>{const q=i+2;return `<button type="button" class="gn" data-i="${i}" style="grid-row:${q}">${c.n}</button><span class="sw" style="grid-row:${q};grid-column:${c.s+2}" title="Siembra ${fl(c.s)}"></span>`
++(c.a>c.s+1?`<span class="gw" style="grid-row:${q};grid-column:${c.s+3}/${c.a+2}"></span>`:'')+`<span class="ha" style="grid-row:${q};grid-column:${c.a+2}/${c.b+3}" title="Cosecha del ${fl(c.a)} al ${fl(c.b)}"></span>`}).join('')
++`<i class="gss"></i><i class="gl"></i>`;
+gt.addEventListener('click',e=>{const b=e.target.closest('.gn');if(b){sel=+b.dataset.i;draw();$('#plano').scrollIntoView({behavior:RM?'auto':'smooth'})}});
+const tb=$('#cul tbody');
+tb.innerHTML=C.map((c,i)=>`<tr><td><button type="button" data-i="${i}">${c.n}</button></td><td>${c.v}</td><td>${c.fm}</td><td>${c.bed}, ${m2s(c)}</td><td>${c.mk}</td><td>${fl(c.s)}</td><td>${fl(c.a)} a ${fl(c.b)}</td><td></td></tr>`).join('');
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;draw()}});
+
+// presupuesto
+let cat='';
+$('#tkt').innerHTML='<ul class="tkt">'+B.map(([k,n,q,p,s,w],i)=>`<li>${k!=cat?(cat=k,`<h3>${k}</h3>`):''}<label><input type="checkbox" data-i="${i}"${S.off.includes(i)?'':' checked'}><span>${n}<small>${s}. Comprar ${w}</small></span><span class="u">${q} × ${eur(p)}<br>${eur(q*p)}</span></label></li>`).join('')+'</ul>';
+const boxes=$$('#tkt input'),on=()=>boxes.filter(b=>b.checked).map(b=>B[b.dataset.i]);
+function tot(){const t=on().reduce((s,b)=>s+b[2]*b[3],0);S.off=boxes.filter(b=>!b.checked).map(b=>+b.dataset.i);save();
+$('#tt').textContent=eur(t);$('#bar i').style.width=Math.min(100,t/1.5)+'%';$('#bar').classList.toggle('over',t>150);
+$('#tm').textContent=t>150?'Supera el presupuesto en '+eur(t-150)+'.':'Quedan '+eur(150-t)+' de margen sobre 150,00 €.'}
+$('#tkt').addEventListener('change',tot);tot();
+$('#rst').onclick=()=>{boxes.forEach(b=>b.checked=true);tot();toast('Todas las líneas marcadas')};
+$('#cpl').onclick=()=>copy('Lista de la compra del huerto\n'+on().map(([k,n,q,p,s,w])=>`- ${q} × ${n} (${s}, ${w}): ${eur(q*p)}`).join('\n')+`\nTotal: ${$('#tt').textContent}`,'Lista de la compra copiada');
+
+// helada
+const tmp=$('#tmp');tmp.addEventListener('input',frost);
+function frost(){const t=+tmp.value,w=S.w;$('#to').textContent=t+' °C';
+const [c,n,x]=t>=3?['v','Verde','La manta queda en su sitio. Nadie hace nada extra.']:t>=0?['a','Amarillo','La patrulla de recreo comprueba que la manta cubre y está sujeta en todos los bancales sembrados.']:['r','Rojo','Segunda capa de manta sobre B3, B4 y B5 y riego del suelo a última hora de la jornada.'];
+$('#th').dataset.c=c;$('#sm').innerHTML=`<b>${n}</b>${x}`;$('#hw').textContent='la semana '+(w+1)+', '+fl(w);
+const a=C.filter(c=>st(c,w)>0&&st(c,w)<4);
+$('#ht tbody').innerHTML=a.length?a.map(c=>`<tr><td>${c.n} (${c.bed})</td><td>${c.t} °C</td><td class="${t<c.t?'no':'ok'}">${t<c.t?'Daño':'Aguanta'}</td><td class="${t+2<c.t?'no':'ok'}">${t+2<c.t?'Daño':'Aguanta'}</td></tr>`).join(''):'<tr><td colspan="4">Todavía no hay nada en tierra esta semana.</td></tr>'}
+
+// todo lo que depende de la semana
+const own=['B1','B2','B3','B4'],done=w=>['A','B','C','D'].filter(g=>S.dn[w+g]).length;
+const ticks=()=>[...tk.children].forEach((li,i)=>{li.classList.toggle('on',i==S.w);li.classList.toggle('dn',i!=10&&done(i)==4)});
+function draw(anim){
+const w=S.w,c=C[sel],x=W[w],g=x[5][0],ss=w==10;
+$('#wl').textContent='S'+(w+1);
+$$('.c',svg).forEach(el=>{const k=C[el.dataset.i],z=st(k,w),a=z>0&&z<4,t=el.querySelectorAll('text');
+el.dataset.on=+a;el.dataset.s=z;el.style.setProperty('--f',draw.done||RM?grow(k,w):0);el.classList.toggle('sel',k==c);el.tabIndex=a?0:-1;el.setAttribute('aria-label',`${k.n}, bancal ${k.bed}, ${L[z]}`);
+if(t[1])t[1].textContent=z==1?'siembra hoy':z==2?`cosecha en ${k.a-w} sem.`:z==3?'en cosecha':''});
+$$('.gn').forEach((b,i)=>b.classList.toggle('sel',i==sel));gt.style.setProperty('--w',w);
+$$('tr',tb).forEach((t,i)=>{const z=st(C[i],w);t.classList.toggle('sel',i==sel);t.lastElementChild.innerHTML=`<span class="p s${z}">${L[z]}</span>`});
+const s=st(c,w);
+$('#fch').innerHTML=`<h3>${c.n}</h3><p>${c.v}. ${c.fm}.</p><dl><dt>Bancal</dt><dd>${c.bed}, ${m2s(c)}</dd><dt>Marco</dt><dd>${c.mk}</dd><dt>Siembra</dt><dd>${lg(c.s)}</dd><dt>Cosecha</dt><dd>del ${fl(c.a)} al ${fl(c.b)}</dd><dt>Aguanta</dt><dd>${c.t} °C${c.t==0?' (flores)':''}</dd><dt>Esta semana</dt><dd><span class="p s${s}">${L[s]}</span>${s==2?` faltan ${c.a-w} semanas para cosechar`:s==0?` se siembra en ${c.s-w} semanas`:''}</dd></dl>`;
+const sow=C.filter(c=>st(c,w)==1).map(c=>c.n),har=C.filter(c=>st(c,w)==3).map(c=>c.n),buy=B.filter(b=>b[6].includes(w)).map(b=>b[1].split(',')[0].toLowerCase());
+const t1=w%2?'C y D':'A y B',t2=w%2?'A y B':'C y D',pn=$('#pn');
+pn.innerHTML=`<h2><b>S${w+1}</b><span>${lg(w)}</span></h2><p class="hito">${x[0]}</p>
+${ss?'<div class="ban">Semana Santa, sin clase. El huerto aguanta con riego profundo, acolchado, manta y goteo por gravedad.</div>':(NC.includes(w)?'<div class="ban">El lunes no es lectivo: la sesión es el martes.</div>':'')+`<p class="tu"><b>10 a 55 min</b> ${t1} en bancales, ${t2} en estación de apoyo. <b>55 a 100 min</b> se cambian.</p>`}
+<ul class="gp">${ss?'':['A','B','C','D'].map((n,i)=>`<li${g==n?' class="g"':''}><b>${n}</b><span>${x[i+1]}<small>Bancal ${own[i]}${g==n?'. De guardia esta semana':''}</small></span><label><input type="checkbox" data-k="${w}${n}"${S.dn[w+n]?' checked':''}>Hecho</label></li>`).join('')}</ul>
+<div class="info"><p><b>Guardia ${g=='V'?'de voluntarios':g}:</b> ${x[5].slice(3)}</p>${sow.length?`<p><b>Se siembra o planta:</b> ${sow.join(', ')}.</p>`:''}${har.length?`<p class="h"><b>Se cosecha:</b> ${har.join(', ')}.</p>`:''}${buy.length?`<p class="c"><b>Tener comprado:</b> ${buy.join(', ')}.</p>`:''}${w<20?`<p><b>La semana que viene:</b> ${W[w+1][0].toLowerCase()}.</p>`:''}</div>
+<div class="acts"><button class="bt pri" type="button" id="cpw">Copiar tareas para el grupo</button>${ss?'':`<span id="prog">${done(w)} de 4 grupos al día</span>`}</div>`;
+if(anim&&!RM){pn.classList.remove('fl');void pn.offsetWidth;pn.classList.add('fl')}
+$('#cpw').onclick=()=>copy(`Huerto, semana ${w+1} (${lg(w)}): ${x[0]}\n`+(ss?'Sin clase.\n':['A','B','C','D'].map((n,i)=>`Grupo ${n} (${own[i]}): ${x[i+1]}`).join('\n')+'\n')+`Guardia: ${x[5].slice(3)}`,`Tareas de la semana ${w+1} copiadas`);
+ticks();frost();
+if(!draw.done){draw.done=1;if(!RM)requestAnimationFrame(()=>requestAnimationFrame(()=>draw()))}}
+$('#pn').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.dn[k]=e.target.checked;if(!e.target.checked)delete S.dn[k];save();ticks();const p=$('#prog');if(p)p.textContent=done(S.w)+' de 4 grupos al día';if(done(S.w)==4)toast('Semana completa: los cuatro grupos al día')});
+
+$('#pe').innerHTML=PE.map(r=>'<tr>'+r.map((c,i)=>`<td>${i?c:'<b>'+c+'</b>'}</td>`).join('')+'</tr>').join('');
+$('#pl').innerHTML=PL.map(r=>'<tr>'+r.map((c,i)=>`<td>${i?c:'<b>'+c+'</b>'}</td>`).join('')+'</tr>').join('');
+r.value=S.w;draw();
+</script>
+</body>
+</html>

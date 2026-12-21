@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 13. El laboratorio de prompts · Grupo 9</title>
+<meta name="description" content="Grupo 9: cuatro prompts para planificar un huerto escolar de 20 m² en Madrid con 150 €, sus respuestas en Gemini y Claude Sonnet, la rúbrica, las verificaciones y la conclusión.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:wght@500;700&display=swap">
+<style>
+/* Paleta de huerto: tierra (texto), hoja (enlaces y títulos), paja (etiquetas de bancal). */
+:root {
+  --soil: #2B2118;
+  --paper: #F2F4EE;
+  --leaf: #2E5B3C;
+  --straw: #E0BE6E;
+  --muted: #4A5446;
+  --rule: #C3C9B8;
+  --panel: #FFFFFF;
+  --tint: #E6EADF;
+  --red: #6B2E1F;
+  --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--paper); color: var(--soil);
+  font: 400 clamp(1rem, .96rem + .2vw, 1.0625rem)/1.65 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+h1, h2, h3, h4, h5 { font-family: Bitter, Georgia, serif; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); font-weight: 700; display: flex; align-items: flex-start; gap: .75rem; margin-bottom: 1.5rem; }
+h3 { font-size: 1.3rem; font-weight: 700; }
+h4 { font-size: 1.08rem; font-weight: 700; margin: 1.6em 0 .5em; }
+h5 { font-size: 1rem; font-weight: 700; margin: 1.2em 0 .4em; color: var(--leaf); }
+p, ul, ol, dl, blockquote { margin: 0 0 1em; }
+ul, ol { padding-left: 1.3em; }
+li + li { margin-top: .35em; }
+a { color: var(--leaf); text-decoration-thickness: 1px; text-underline-offset: .18em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+a, button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--soil); outline-offset: 3px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--soil); color: #fff; padding: .6rem 1rem; z-index: 2; }
+.skip:focus { top: 1rem; }
+
+.wrap { max-width: 74rem; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.prose { max-width: var(--measure); }
+
+/* Etiqueta de bancal: el número de sección y la nota se marcan como las estacas del huerto. */
+.stake {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: 2.2em; padding: .15em .45em .55em; margin: 0;
+  background: var(--straw); color: var(--soil);
+  font-family: Bitter, Georgia, serif; font-weight: 700; line-height: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+h2 .stake { font-size: .8em; margin-top: -.1em; }
+
+/* Cabecera */
+.top { border-bottom: 1px solid var(--rule); padding-block: clamp(2rem, 5vw, 4rem) 0; }
+.top-grid { display: grid; gap: 2rem; align-items: center; }
+.crumb { font-size: .95rem; margin-bottom: .75rem; }
+.sub { font-family: Bitter, Georgia, serif; font-weight: 500; font-size: 1.1rem; color: var(--muted); margin: .75rem 0 1rem; }
+.lede { font-size: 1.15rem; max-width: 52ch; }
+h1 + .lede { margin-top: .75rem; }
+.plot { color: var(--muted); width: min(100%, 11rem); height: auto; justify-self: start; }
+@media (min-width: 52rem) {
+  .top-grid { grid-template-columns: 1fr auto; }
+  .plot { width: 15rem; justify-self: end; }
+}
+.toc { padding-block: 1.5rem 2rem; }
+.toc-title { font-family: Bitter, Georgia, serif; font-weight: 700; margin-bottom: .5rem; }
+.toc ol { margin: 0; padding-left: 1.6em; columns: 1; column-gap: 2.5rem; }
+.toc li { break-inside: avoid; margin: 0; }
+.toc a { display: block; padding-block: .55rem; min-height: 44px; }
+@media (min-width: 40rem) { .toc ol { columns: 2; } }
+@media (min-width: 64rem) { .toc ol { columns: 3; } }
+
+/* Secciones: ritmo variable, separadas por espacio y una línea fina. */
+main section { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--rule); }
+main section:first-child { border-top: 0; }
+section > h3, .prose h3 { margin: 1.8rem 0 .75rem; }
+
+/* Tablas */
+.scroll { overflow-x: auto; margin: 1.25rem 0 1.5rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; line-height: 1.45; }
+table.wide { min-width: 52rem; }
+caption { text-align: left; font-family: Bitter, Georgia, serif; font-weight: 700; padding: .75rem 1rem; caption-side: top; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .9rem; border-top: 1px solid var(--rule); }
+thead th { background: var(--tint); border-top: 0; font-weight: 700; }
+tbody th { font-weight: 700; }
+tr.total th, tr.total td { font-weight: 700; background: var(--tint); }
+td { font-variant-numeric: tabular-nums; }
+
+/* Prompts */
+.pblock { margin-top: 2.5rem; max-width: 60rem; }
+.pblock > h3 { margin-bottom: .25rem; }
+.who { color: var(--muted); margin-bottom: 1rem; }
+.prompt, .rtf-wrap { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+.prompt-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem .4rem .4rem 1rem; border-bottom: 1px solid var(--rule); background: var(--tint); font-family: Bitter, Georgia, serif; font-weight: 700; }
+pre {
+  margin: 0; padding: 1rem 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: .9rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; max-width: 90ch;
+}
+button.copy {
+  min-height: 44px; padding: .4rem .9rem; border: 2px solid var(--leaf); border-radius: 3px;
+  background: var(--panel); color: var(--leaf); font: 700 .95rem/1 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+button.copy:hover { background: var(--leaf); color: #fff; }
+button.copy:active { transform: translateY(1px); }
+.rtf { display: grid; gap: .5rem 2rem; padding: 1.1rem; border-top: 1px dashed var(--rule); }
+.rtf:first-of-type { border-top: 0; }
+.rtf-text { font: .92rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.rtf-text h4 { font: 700 1rem/1.2 Bitter, Georgia, serif; margin: 0 0 .5rem; color: var(--leaf); }
+.rtf-text p, .rtf-text ul { margin-bottom: .5em; }
+.rtf-note { margin: 0; font-size: .95rem; color: var(--soil); background: var(--tint); padding: .75rem .9rem; border-radius: 3px; align-self: start; }
+.rtf-note span { display: block; font-family: Bitter, Georgia, serif; font-weight: 700; color: var(--leaf); margin-bottom: .2rem; }
+@media (min-width: 56rem) { .rtf { grid-template-columns: minmax(0, 1fr) 17rem; } }
+
+/* Tarjetas de respuesta: misma estructura a propósito, para comparar las cuatro. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: clamp(1rem, 3vw, 1.75rem); }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.card-head .who { margin: .2rem 0 0; }
+.score { display: inline-flex; align-items: baseline; gap: .1em; font-size: 1rem; padding: .35em .7em .75em; }
+.score b { font-size: 1.6rem; }
+.card > p { max-width: var(--measure); margin-top: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .55rem 1rem;
+  border: 2px solid var(--leaf); border-radius: 3px; text-decoration: none; font-weight: 700; color: var(--leaf); background: var(--panel);
+  overflow-wrap: normal;
+}
+.btn:hover { background: var(--leaf); color: #fff; }
+.btn:active { transform: translateY(1px); }
+details { border-top: 1px solid var(--rule); }
+summary { min-height: 44px; display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--leaf); padding-top: .75rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 2px solid currentColor; border-radius: 2px; font: 700 1rem/1 system-ui, sans-serif; }
+details[open] summary::before { content: "−"; }
+summary:hover { text-decoration: underline; }
+.answer { padding-top: .5rem; }
+.answer > p, .answer > h4, .answer > h5 { max-width: var(--measure); }
+.answer > p { font-size: .97rem; }
+.answer p.grupo { margin-left: 1.25rem; padding-left: .9rem; border-left: 2px dotted var(--rule); }
+.note { font-size: .92rem; color: var(--muted); font-style: italic; }
+
+/* Rúbrica y notas */
+.rubric { display: grid; gap: .75rem; }
+.rubric div { padding: .75rem 1rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+.rubric dt { font-family: Bitter, Georgia, serif; font-weight: 700; }
+.rubric dd { margin: .2rem 0 0; }
+@media (min-width: 40rem) { .rubric { grid-template-columns: 1fr 1fr; } }
+.scores { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.bars { margin: 1.25rem 0; }
+.bars ul { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; gap: .9rem; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; align-items: center; }
+.bar-label { grid-column: 1 / -1; font-size: .92rem; }
+.bar { height: 1.1rem; background: var(--tint); border-radius: 2px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--leaf); }
+.bars b { font-family: Bitter, Georgia, serif; font-size: 1.1rem; min-width: 2ch; text-align: right; }
+.bars figcaption { font-size: .9rem; color: var(--muted); }
+.scores { max-width: 60rem; }
+.bars { max-width: 40rem; }
+
+/* Verificaciones */
+.verifs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 64rem) { .verifs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.verif { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; display: flex; flex-direction: column; }
+.verif h3 { font-size: 1.05rem; margin-bottom: .75rem; }
+.verif blockquote { margin: 0 0 1rem; font-family: Bitter, Georgia, serif; font-size: 1.05rem; line-height: 1.45; }
+.verif blockquote p { margin: 0; }
+.verif > p { font-size: .95rem; }
+.verdict { margin-top: auto; margin-bottom: 0; padding-top: .75rem; border-top: 1px solid var(--rule); }
+.badge { display: inline-block; padding: .2rem .55rem; margin-right: .35rem; border-radius: 2px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+.badge.no { background: var(--red); }
+.badge.si { background: var(--leaf); }
+
+.result { font-weight: 700; }
+.conclusion { font-family: Bitter, Georgia, serif; font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); line-height: 1.6; max-width: 62ch; }
+
+.foot { border-top: 1px solid var(--rule); padding-block: 2rem; color: var(--muted); font-size: .95rem; }
+.foot p { margin: 0; }
+
+/* Portada del repositorio */
+.home { padding-block: 2.5rem 4rem; }
+.home-h { font-size: 1.3rem; }
+.home-list { list-style: none; padding: 0; max-width: 44rem; }
+.home-list a { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; text-decoration: none; color: var(--soil); }
+.home-list a:hover { border-color: var(--leaf); }
+.home-list a:hover strong { text-decoration: underline; }
+.home-list strong { font-family: Bitter, Georgia, serif; font-size: 1.15rem; color: var(--leaf); }
+.home-desc { display: block; margin-top: .25rem; }
+.home-list .stake { font-size: 1.1rem; }
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .skip, .toc, .copy, .plot, summary::before { display: none; }
+  .scroll { overflow: visible; border: 0; }
+  table.wide { min-width: 0; }
+  .verif, .rtf { break-inside: avoid-page; }
+  .btn { border: 0; padding: 0; min-height: 0; }
+  .btn::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere; }
+  main section { padding-block: 1.5rem; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top">
+<div class="wrap top-grid">
+<div>
+<p class="crumb"><a href="../">Prácticas de IA</a></p>
+<h1>Práctica 13. El laboratorio de prompts</h1>
+<p class="sub">Módulo 13 · Aplicaciones e ingeniería de prompts · Grupo 9</p>
+<p class="lede">Cómo cambia la respuesta de una IA según el prompt, con un caso concreto: el plan de un huerto escolar en un patio de 20 m² de Madrid, con 150 € de presupuesto y cosecha antes de junio.</p>
+</div>
+<svg class="plot" viewBox="0 0 250 200" width="250" height="200" aria-hidden="true" focusable="false">
+<rect x="1" y="1" width="248" height="198" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+<g fill="#2E5B3C" opacity=".13"><rect x="20" y="20" width="95" height="70"/><rect x="135" y="20" width="95" height="70"/><rect x="20" y="110" width="95" height="70"/><rect x="135" y="110" width="95" height="70"/></g>
+<g fill="#2E5B3C"><circle cx="32" cy="35" r="4"/><circle cx="46" cy="35" r="3"/><circle cx="60" cy="35" r="4"/><circle cx="74" cy="35" r="3"/><circle cx="88" cy="35" r="4"/><circle cx="102" cy="35" r="3"/><circle cx="32" cy="55" r="3"/><circle cx="46" cy="55" r="4"/><circle cx="60" cy="55" r="3"/><circle cx="74" cy="55" r="4"/><circle cx="88" cy="55" r="3"/><circle cx="102" cy="55" r="4"/><circle cx="32" cy="75" r="4"/><circle cx="46" cy="75" r="3"/><circle cx="60" cy="75" r="4"/><circle cx="74" cy="75" r="3"/><circle cx="88" cy="75" r="4"/><circle cx="102" cy="75" r="3"/><circle cx="147" cy="35" r="4"/><circle cx="161" cy="35" r="3"/><circle cx="175" cy="35" r="4"/><circle cx="189" cy="35" r="3"/><circle cx="203" cy="35" r="4"/><circle cx="217" cy="35" r="3"/><circle cx="147" cy="55" r="3"/><circle cx="161" cy="55" r="4"/><circle cx="175" cy="55" r="3"/><circle cx="189" cy="55" r="4"/><circle cx="203" cy="55" r="3"/><circle cx="217" cy="55" r="4"/><circle cx="147" cy="75" r="4"/><circle cx="161" cy="75" r="3"/><circle cx="175" cy="75" r="4"/><circle cx="189" cy="75" r="3"/><circle cx="203" cy="75" r="4"/><circle cx="217" cy="75" r="3"/><circle cx="32" cy="125" r="3"/><circle cx="46" cy="125" r="4"/><circle cx="60" cy="125" r="3"/><circle cx="74" cy="125" r="4"/><circle cx="88" cy="125" r="3"/><circle cx="102" cy="125" r="4"/><circle cx="32" cy="145" r="4"/><circle cx="46" cy="145" r="3"/><circle cx="60" cy="145" r="4"/><circle cx="74" cy="145" r="3"/><circle cx="88" cy="145" r="4"/><circle cx="102" cy="145" r="3"/><circle cx="32" cy="165" r="3"/><circle cx="46" cy="165" r="4"/><circle cx="60" cy="165" r="3"/><circle cx="74" cy="165" r="4"/><circle cx="88" cy="165" r="3"/><circle cx="102" cy="165" r="4"/><circle cx="147" cy="125" r="3"/><circle cx="161" cy="125" r="4"/><circle cx="175" cy="125" r="3"/><circle cx="189" cy="125" r="4"/><circle cx="203" cy="125" r="3"/><circle cx="217" cy="125" r="4"/><circle cx="147" cy="145" r="4"/><circle cx="161" cy="145" r="3"/><circle cx="175" cy="145" r="4"/><circle cx="189" cy="145" r="3"/><circle cx="203" cy="145" r="4"/><circle cx="217" cy="145" r="3"/><circle cx="147" cy="165" r="3"/><circle cx="161" cy="165" r="4"/><circle cx="175" cy="165" r="3"/><circle cx="189" cy="165" r="4"/><circle cx="203" cy="165" r="3"/><circle cx="217" cy="165" r="4"/></g>
+<text x="125" y="104" text-anchor="middle" font-size="11" font-family="Bitter, serif" fill="currentColor">20 m²</text>
+</svg>
+</div>
+<nav class="wrap toc" aria-labelledby="toc-title"><p id="toc-title" class="toc-title">Índice</p><ol><li><a href="#escenario">Escenario y restricciones</a></li><li><a href="#referencia">Datos de referencia verificados (Madrid)</a></li><li><a href="#prompts">Los cuatro prompts</a></li><li><a href="#respuestas">Las cuatro respuestas evaluadas</a></li><li><a href="#rubrica">Rúbrica y tabla de puntuaciones</a></li><li><a href="#verificaciones">Verificaciones</a></li><li><a href="#comprobacion">Comprobación del grupo 9: calendario de siembra</a></li><li><a href="#conclusion">Conclusión</a></li><li><a href="#uso-ia">Uso de IA</a></li></ol></nav>
+</header>
+
+<main id="contenido" class="wrap">
+
+<section aria-labelledby="escenario">
+<h2 id="escenario"><span class="stake" aria-hidden="true">1</span><span class="sr-only">1. </span>Escenario y restricciones</h2>
+<div class="prose">
+<ul><li>Escenario: plan para montar un huerto escolar en un patio de 20 m².</li><li>Restricción obligatoria: presupuesto de 150 € y cosecha antes de junio.</li><li>Comprobación del grupo: contrastar el calendario de siembra propuesto por la IA con una fuente fiable de nuestra zona.</li></ul>
+<h3>Datos del escenario</h3>
+<ul><li>Instituto de Madrid capital.</li><li>Patio de 20 m² de tierra compactada, unas 6 horas de sol directo y un grifo cerca.</li><li>Inicio: segunda semana de enero.</li><li>Lo cuidan 24 alumnos de 4.º de ESO, 2 horas a la semana.</li><li>El centro ya tiene azadas, rastrillos y regaderas, que no entran en el presupuesto.</li></ul>
+</div>
+</section>
+
+<section aria-labelledby="referencia">
+<h2 id="referencia"><span class="stake" aria-hidden="true">2</span><span class="sr-only">2. </span>Datos de referencia verificados (Madrid)</h2>
+<div class="prose">
+<p>Estos datos no se dieron a la IA. Sirven para comprobar sus respuestas.</p>
+<h3>Calendario oficial del Programa de Huertos Escolares del Ayuntamiento de Madrid</h3>
+<ul><li>Calendario de invierno: <a href="https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2023/01/Calendario_invierno-huertos-escolares-madrid.pdf">https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2023/01/Calendario_invierno-huertos-escolares-madrid.pdf</a></li><li>Calendario de primavera: <a href="https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2022/02/Calendario_primavera.pdf">https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2022/02/Calendario_primavera.pdf</a></li><li>Siembra directa en invierno (primer bloque): rabanito, guisante y espinaca.</li><li>Siembra directa en invierno (segundo bloque): acelga, espinaca, garbanzo, guisante, rabanito, remolacha y zanahoria. Plantación: repollo y cebolla.</li><li>Cosecha en abril: alcachofas, acelga, borraja, cebolla, coliflor, espinacas, fresas, guisantes, lechuga, rabanitos y zanahoria.</li><li>Cosecha en mayo: alcachofa, acelga, cebolla, espinaca, fresas, guisantes, habas, lechuga, rabanito y zanahoria.</li><li>En abril, el calendario indica proteger de heladas tardías la calabaza, el calabacín, el pimiento, la berenjena, el tomate, la sandía y el melón.</li></ul>
+<h3>Precios de referencia (Leroy Merlin España, consultados el 9/12/2026)</h3>
+<ul><li><a href="https://www.leroymerlin.es/productos/sustrato-plantacion-huerto-geolia-40l-25-86487845.html">Sustrato de plantación/huerto GEOLIA 40 L + 25 %: 8,99 €.</a></li><li><a href="https://www.leroymerlin.es/productos/estiercol-de-caballo-hnos-aguado-50l-14662550.html">Estiércol de caballo Hnos. Aguado 50 L: 7,99 €.</a></li><li><a href="https://www.leroymerlin.es/productos/semilla-de-rabanito-redondo-ecarlate-10488975.html">Semilla de rabanito Redondo Ecarlate: 1,59 € (periodo de siembra en la ficha: febrero a septiembre).</a></li><li><a href="https://www.leroymerlin.es/productos/semilla-de-cebolla-barletta-10487505.html">Semilla de cebolla Barletta: 1,59 €.</a></li><li><a href="https://www.leroymerlin.es/productos/mi-huerto-urban-huerto-urbano-mesa-de-cultivo-mod-albahaca-m-dimensiones-huerto-bajo-lar-900-x-anc-400-xalt-260-mm-l-color-marron-oxidon-94560091.html">Mesa de cultivo Mi Huerto Urban 90 × 40 cm: 87 €. Con 150 € no se pueden cubrir 20 m² con mesas.</a></li></ul>
+</div>
+</section>
+
+<section aria-labelledby="prompts">
+<h2 id="prompts"><span class="stake" aria-hidden="true">3</span><span class="sr-only">3. </span>Los cuatro prompts</h2>
+<p class="prose">Los cuatro prompts, tal como los escribimos o los recibimos. El botón copia el texto exacto.</p>
+
+<article class="pblock" aria-labelledby="p1">
+<h3 id="p1">Prompt 1 · débil</h3>
+<p class="who">Para Gemini, sin ningún dato.</p>
+<div class="prompt"><div class="prompt-bar"><span>Prompt 1</span><button type="button" class="copy" data-copy="prompt-1">Copiar prompt</button></div><pre id="prompt-1">Hazme un plan para un huerto escolar.</pre></div>
+</article>
+
+<article class="pblock" aria-labelledby="p2">
+<h3 id="p2">Prompt 2 · estructurado R-T-F</h3>
+<p class="who">Para Gemini. El texto es el que enviamos, sin corregir; al lado de cada parte, para qué la pusimos.</p>
+<div class="rtf-wrap">
+<div class="prompt-bar"><span>Prompt 2</span><button type="button" class="copy" data-copy="prompt-2">Copiar prompt</button></div>
+<pre id="prompt-2" hidden>ROL: Actúa como técnico en agricultura ecológica y educacion ambiental, con algo de experiencia en cuanto a diseños de huertos escolares de la comunidad de madrid.
+
+TAREA: Elaborame un plan completo para montar y mantener el huerto escolar de un instituto de madrid. Aqui tienes los datos que has de utilizar:
+
+Un patio de 20metros cuadrados de tierra compactada, con unas 6 oras de sol directo al dia y un grifo a menos de 10 metros (eso es el espacio)
+
+Empezamos el lunes 11 de enero de 2027 y terminamos el 31 de mayo de ese mismo año
+
+El equipo constade 24 alumnos de 4º de la eso.
+
+En cuanto al material disponible, se dispone de azadas, rastrillos y regaderas.
+
+RESTRICCIONES: Presupuesto total maximo ha de ser de 150 euros con iva, con precios de tiendas españolas.
+
+Se cultiva en la tierra del patio. Si necesitas mas, habra que añadirlo al presupuesto
+
+Las tareas tienen que entrar en horarios de 2 horas, adaptadas a adolescentes de 15-16 años
+
+FORMATO: Responde en español y en el siguiente orden:
+
+Resumen del plan en 3 lineas
+tabla de distribucion
+tabla de cultivos
+tabla de presupuesto
+calendario de tareas por semanas
+riesgos de prevencion
+los 3 datos del plan que mas conviene revisar
+
+Antes de responder asegurate de que el presupuesto no pasa de 150 euros y que los metros cuadrados suman 20</pre>
+<div class="rtf"><div class="rtf-text"><h4>Rol</h4><p>Actúa como técnico en agricultura ecológica y educacion ambiental, con algo de experiencia en cuanto a diseños de huertos escolares de la comunidad de madrid.</p></div><p class="rtf-note"><span>Para qué sirve:</span> Técnico en agricultura ecológica y educación ambiental con experiencia en huertos escolares de la Comunidad de Madrid, para que adapte clima y contexto.</p></div>
+<div class="rtf"><div class="rtf-text"><h4>Tarea</h4><p>Elaborame un plan completo para montar y mantener el huerto escolar de un instituto de madrid. Aqui tienes los datos que has de utilizar:</p><p>Un patio de 20metros cuadrados de tierra compactada, con unas 6 oras de sol directo al dia y un grifo a menos de 10 metros (eso es el espacio)</p><p>Empezamos el lunes 11 de enero de 2027 y terminamos el 31 de mayo de ese mismo año</p><p>El equipo constade 24 alumnos de 4º de la eso.</p><p>En cuanto al material disponible, se dispone de azadas, rastrillos y regaderas.</p></div><p class="rtf-note"><span>Para qué sirve:</span> Datos medibles (20 m² de tierra compactada, 6 h de sol, grifo a menos de 10 m, del 11/01 al 31/05/2027, 24 alumnos de 4.º ESO, material disponible) para que no invente.</p></div>
+<div class="rtf"><div class="rtf-text"><h4>Restricciones</h4><p>Presupuesto total maximo ha de ser de 150 euros con iva, con precios de tiendas españolas.</p><p>Se cultiva en la tierra del patio. Si necesitas mas, habra que añadirlo al presupuesto</p><p>Las tareas tienen que entrar en horarios de 2 horas, adaptadas a adolescentes de 15-16 años</p></div><p class="rtf-note"><span>Para qué sirve:</span> 150 € con IVA y precios de tiendas españolas, cultivar en la tierra del patio y sumar al presupuesto lo que haga falta, tareas que quepan en sesiones de 2 horas para alumnos de 15-16 años.</p></div>
+<div class="rtf"><div class="rtf-text"><h4>Formato</h4><p>Responde en español y en el siguiente orden:</p><ul><li>Resumen del plan en 3 lineas</li><li>tabla de distribucion</li><li>tabla de cultivos</li><li>tabla de presupuesto</li><li>calendario de tareas por semanas</li><li>riesgos de prevencion</li><li>los 3 datos del plan que mas conviene revisar</li></ul></div><p class="rtf-note"><span>Para qué sirve:</span> 7 apartados en un orden fijo (resumen, tablas de distribución, cultivos y presupuesto, calendario, riesgos y los 3 datos que más conviene revisar) para poder comparar y puntuar las respuestas.</p></div>
+<div class="rtf"><div class="rtf-text"><h4>Autocomprobación final</h4><p>Antes de responder asegurate de que el presupuesto no pasa de 150 euros y que los metros cuadrados suman 20</p></div><p class="rtf-note"><span>Para qué sirve:</span> Revisar que el presupuesto no pasa de 150 € y que los m² suman 20.</p></div>
+</div>
+</article>
+
+<article class="pblock" aria-labelledby="p3">
+<h3 id="p3">Prompt 3 · petición del meta-prompt</h3>
+<p class="who">Para Gemini: le pedimos que nos preguntara lo que necesitara y después escribiera el prompt.</p>
+<div class="prompt"><div class="prompt-bar"><span>Prompt 3</span><button type="button" class="copy" data-copy="prompt-3">Copiar prompt</button></div><pre id="prompt-3">Quiero que me ayudes a escribir el mejor prompt posible para conseguir un plan para montar un huerto escolar en un patio de 20 m², con un presupuesto máximo de 150 € y cosecha antes de junio. Antes de nada, hazme todas las preguntas que necesites (como máximo 8). Después, cuando te conteste, escribe tú el mejor prompt posible para conseguirlo.</pre></div>
+<h4>Las 8 preguntas de Gemini</h4>
+<ol><li>Ubicación climática y orientación: ¿En qué ciudad, zona climática o país está el patio, y cuántas horas de sol directo recibe al día en invierno y primavera?</li><li>Superficie del patio: ¿Los 20 m² son de suelo de tierra/césped o de pavimento duro (cemento, baldosa, asfalto)? ¿Puedes clavarlo/anclarlo o necesitas contenedores/bancales elevados?</li><li>Edad y grupo de alumnos: ¿Qué edades o curso tienen los estudiantes y cuántos participarán a la vez en el huerto?</li><li>Frecuencia y dedicación: ¿Cuántos días a la semana (y cuántos minutos por sesión) podréis trabajar en el huerto, y quién lo mantendrá en fines de semana, festivos o vacaciones de Semana Santa?</li><li>Recursos ya disponibles: ¿Ya tenéis herramientas, manguera/toma de agua cercana, compost, macetas o materiales reutilizados (palés, cajas, botellas) que no cuenten dentro de los 150 €?</li><li>Objetivo pedagógico o curricular: ¿Buscas sobre todo una experiencia práctica y manipulativa, o quieres vincularlo a asignaturas concretas (ciencias, matemáticas, sostenibilidad, hábitos saludables)?</li><li>Restricciones del centro: ¿Hay normas estrictas sobre tipos de plantas (por ejemplo, evitar espinas, plantas tóxicas o alérgenos), riego automático o uso de ciertos sustratos?</li><li>Fecha exacta de inicio: ¿Cuándo empezaréis a montar el huerto o a sembrar/plantar?</li></ol>
+<h4>Nuestra respuesta</h4>
+<p>Adjuntamos el archivo ficha_escenario_grupo9.md con los datos del escenario (Madrid capital, 20 m² de tierra compactada, 6 horas de sol, grifo a menos de 10 m, inicio el 11/01/2027 y fin el 31/05/2027, 24 alumnos de 4.º de ESO en 4 grupos de 6, 2 horas semanales, azadas, rastrillos y regaderas disponibles, 150 € y cosecha antes del 1 de junio). La ficha no incluía calendario de siembra ni precios.</p>
+<p>Gemini hizo 8 preguntas, dentro del máximo pedido. Tras nuestras respuestas escribió el prompt del apartado siguiente y añadió una explicación de por qué funciona. Siguiendo las instrucciones de la práctica, ejecutamos solo el prompt, en un chat nuevo y sin la explicación.</p>
+<div class="actions"><a class="btn" href="https://share.gemini.google/2wsbVFOFswNg">Abrir la conversación del meta-prompt en Gemini</a></div>
+</article>
+
+<article class="pblock" aria-labelledby="p4">
+<h3 id="p4">Prompt 4 · escrito por Gemini</h3>
+<p class="who">Copiado tal cual de Gemini y ejecutado en un chat nuevo, primero en Gemini y después en Claude Sonnet.</p>
+<div class="prompt"><div class="prompt-bar"><span>Prompt 4</span><button type="button" class="copy" data-copy="prompt-4">Copiar prompt</button></div><pre id="prompt-4">Actúa como un ingeniero agrónomo experto en agroecología urbana y diseño de huertos escolares educativos en España. Diseña un plan técnico, realista y listo para ejecutar para montar y gestionar un huerto escolar en un instituto público de Madrid capital, cumpliendo estrictamente con las siguientes condiciones:
+1. CONTEXTO Y RECURSOS
+- Ubicación y clima: Madrid capital (clima mediterráneo continentalizado, con riesgo de heladas nocturnas en enero-febrero y posibilidad de heladas tardías en marzo).
+- Espacio: Patio de 20 m² de suelo de tierra compactada (sin hormigón), con aproximadamente 6 horas de sol directo al día y toma de agua (grifo) a menos de 10 metros.
+- Calendario: Inicio el lunes 11 de enero de 2027 y finalización el lunes 31 de mayo de 2027. Incluye periodos no lectivos (puentes y vacaciones de Semana Santa en marzo/abril de 2027) en los que no habrá riego diario salvo sistema económico o turnos voluntarios.
+- Equipo humano: 24 alumnos de 4.º de ESO (15-16 años) divididos en 4 grupos cooperativos de 6 estudiantes (Grupo A, Grupo B, Grupo C y Grupo D), coordinados por 1 docente responsable.
+- Tiempo disponible: 2 horas semanales en total (indica cómo optimizar el trabajo simultáneo o rotativo de los 4 grupos).
+- Material ya disponible (coste 0 €): Azadas, rastrillos y regaderas.
+2. RESTRICCIONES OBLIGATORIAS (NO NEGOCIABLES)
+1. Presupuesto cerrado: Máximo 150,00 € (IVA incluido) utilizando precios realistas de tiendas y viveros habituales en España (ej. Leroy Merlin, Verdecora, cooperativas agrícolas, almacenes de jardinería o supermercados). Prioriza compras eficientes (como plantel frente a semilla cuando acorte tiempos, o abono/sustrato para descompactar el suelo).
+2. Ciclo cerrado antes de verano: Absolutamente todos los cultivos seleccionados deben llegar a punto de cosecha antes del 1 de junio de 2027, teniendo en cuenta las temperaturas de Madrid entre enero y mayo.
+3. ENTREGABLES OBLIGATORIOS
+Estructura tu respuesta exactamente en estos 5 bloques claros y accionables:
+1. Zonificación y distribución del espacio (Total exacto = 20 m²):
+- Detalla el reparto en m² de bancales/parcelas de cultivo, pasillos de paso (pensados para que quepan 24 alumnos trabajando sin pisar lo sembrado) y zona de acopio/compostaje si procede. Verifica matemáticamente que la suma total sea exactamente 20 m².
+2. Planificación y tabla de cultivos:
+- Presenta una tabla con: *Cultivo*, *Variedad recomendada para Madrid*, *Formato (semilla o plantel)*, *Superficie ocupada (m²)*, *Marco de plantación*, *Fecha exacta de siembra/trasplante (a partir del 11/01/2027)* y *Fecha estimada de cosecha (siempre anterior al 01/06/2027)*. Incluye asociaciones favorables o escalonamientos si da tiempo a dos ciclos cortos.
+3. Presupuesto desglosado (≤ 150 € IVA inc.):
+- Presenta una tabla con: *Concepto*, *Cantidad*, *Tienda/referencia en España*, *Precio unitario* y *Total con IVA*. Incluye mejora del suelo compactado (ej. humus, compost o turba/fibra de coco para airear), semillas/planteles, protecciones básicas contra el frío y materiales de delimitación o riego de bajo coste. Muestra el total final y el remanente.
+4. Cronograma semanal de tareas y reparto por grupos (11 enero – 31 mayo 2027):
+- Organiza las 20 semanas lectivas (marcando explícitamente la semana de Semana Santa) indicando las tareas clave de cada semana (preparación del terreno compactado, abonado, siembra, entutorado, aclareo, control de malas hierbas, cosecha) y asignando qué hace cada uno de los 4 grupos (A, B, C, D) en las 2 horas semanales para evitar tiempos muertos.
+5. Plan de gestión de riesgos y contingencias:
+- Protocolos prácticos y de bajo coste para: (a) heladas de enero-febrero y heladas tardías en Madrid, (b) supervivencia del huerto durante los días sin clase de Semana Santa y puentes, y (c) prevención ecológica de plagas primaverales habituales (pulgón, caracoles/babosas, orugas) adaptada a alumnos de secundaria.
+Sé concreto, práctico y evita generalidades teóricas: necesito un documento directamente aplicable el primer día de clase en el patio.</pre></div>
+</article>
+</section>
+
+<section aria-labelledby="respuestas">
+<h2 id="respuestas"><span class="stake" aria-hidden="true">4</span><span class="sr-only">4. </span>Las cuatro respuestas evaluadas</h2>
+<p class="prose">Cada respuesta con su enlace, su nota sobre 20 y el texto completo desplegable.</p>
+<div class="cards">
+<article class="card" aria-labelledby="r1">
+<header class="card-head">
+<div><h3 id="r1">Respuesta 1</h3><p class="who">Gemini · prompt débil</p></div>
+<p class="stake score"><span class="sr-only">Puntuación: </span><b>5</b><span aria-hidden="true">/</span><span class="sr-only"> de </span>20</p>
+</header>
+
+<div class="actions"><a class="btn" href="https://share.gemini.google/CA3Ix3sLxVPy">Abrir la conversación en Gemini</a></div>
+<details><summary>Ver respuesta completa</summary><div class="answer">
+<p class="note">Texto copiado de Gemini. Las tablas se han rehecho a partir del texto pegado; el formato original se ve en la conversación enlazada.</p><p>Un plan integral para un huerto escolar estructura el proyecto por trimestres para sincronizar el ciclo agrícola del hemisferio norte con el calendario académico, vinculando cada tarea con objetivos pedagógicos.</p>
+<h4>1. Preparación e Infraestructura Básica</h4>
+<p>Antes de plantar, define un espacio con al menos 5 a 6 horas de sol directo y una toma de agua cercana. Si el patio es de cemento, utiliza bancales elevados de madera tratada (mínimo 30 cm de profundidad) o mesas de cultivo.</p>
+<p>Recurso / Especificación recomendada:</p>
+<p><strong>Sustrato:</strong> Mezcla de 60% tierra vegetal, 30% compost maduro y 10% fibra de coco o perlita para drenaje.</p>
+<p><strong>Riego:</strong> Sistema por goteo con programador automático para evitar pérdidas en fines de semana y vacaciones.</p>
+<p><strong>Herramientas:</strong> Palas de mano, rastrillos pequeños, regaderas ligeras y guantes adaptados a la talla del alumnado.</p>
+<p><strong>Compostera:</strong> Contenedor cerrado o de madera para reciclar restos del comedor y hojas secas del patio.</p>
+<h4>2. Cronograma Anual (Hemisferio Norte)</h4>
+<h5>Primer Trimestre: Diseño, Suelo y Siembra de Otoño. Septiembre - Diciembre</h5>
+<p><strong>Acondicionamiento:</strong> Limpieza de parcelas, montaje de bancales y aporte de compost.</p>
+<p><strong>Cultivos recomendados:</strong> Acelgas, espinacas, lechugas de invierno, habas, guisantes y ajos.</p>
+<p><strong>Actividad pedagógica:</strong> Medición de áreas y perímetros del huerto (Matemáticas) y análisis de tipos de suelo (Ciencias Naturales).</p>
+<h5>Segundo Trimestre: Cuidados, Semilleros y Planificación. Enero - Marzo</h5>
+<p><strong>Mantenimiento:</strong> Acolchado (mulching) con paja para proteger raíces de las heladas y cosecha de cultivos de hoja.</p>
+<p><strong>Semilleros protegidos:</strong> Siembra en interior o invernadero de tomates, pimientos, berenjenas y calabacines.</p>
+<p><strong>Actividad pedagógica:</strong> Registro de temperaturas, germinación y ciclos de vida de las plantas.</p>
+<h5>Tercer Trimestre: Trasplante, Polinización y Cosecha. Abril - Junio</h5>
+<p><strong>Plantación de primavera:</strong> Trasplante de los semilleros al exterior y siembra directa de judías verdes, rabanitos y flores aromáticas (caléndula, albahaca) para atraer polinizadores.</p>
+<p><strong>Cosecha:</strong> Recolección escalonada antes del cierre de curso y preparación del acolchado de verano.</p>
+<p><strong>Actividad pedagógica:</strong> Estudio de insectos beneficiosos vs. plagas, alimentación saludable y mercadillo escolar.</p>
+<h4>3. Gestión y Organización Escolar</h4>
+<p><strong>Comisión de Huerto:</strong> Forma un equipo mixto (docentes, conserjería y familias voluntarias) para coordinar compras y el mantenimiento en periodos no lectivos.</p>
+<p><strong>Rotación por aulas:</strong> Asigna un bancal por nivel educativo o establece turnos semanales de riego, desherbado y observación para que todos los cursos participen.</p>
+<p><strong>Cuaderno de campo:</strong> Mantén un registro grupal donde el alumnado anote fechas de siembra, observaciones de plagas y peso de las cosechas.</p>
+</div></details>
+</article>
+<article class="card" aria-labelledby="r2">
+<header class="card-head">
+<div><h3 id="r2">Respuesta 2</h3><p class="who">Gemini · prompt estructurado R-T-F</p></div>
+<p class="stake score"><span class="sr-only">Puntuación: </span><b>17</b><span aria-hidden="true">/</span><span class="sr-only"> de </span>20</p>
+</header>
+
+<div class="actions"><a class="btn" href="https://share.gemini.google/tPOiIAACOrG7">Abrir la conversación en Gemini</a></div>
+<details><summary>Ver respuesta completa</summary><div class="answer">
+<p class="note">Texto copiado de Gemini. Las tablas se han rehecho a partir del texto pegado; el formato original se ve en la conversación enlazada.</p><h4>1. Resumen del plan en 3 lineas</h4>
+<p>Plan ecológico de montaje y cultivo en 20 m² de suelo directo en un instituto de Madrid del 11 de enero al 31 de mayo de 2027 para 24 alumnos de 4.º de ESO.</p>
+<p>El diseño organiza bancales de cultivo de fácil acceso, pasillos transitables y zona de herramientas con sesiones semanales de 2 horas adaptadas a jóvenes de 15-16 años.</p>
+<p>El presupuesto total con IVA es de 146,50 € (bajo el límite de 150 €), priorizando enmiendas orgánicas y cultivos de ciclo corto y media estación adaptados al clima madrileño.</p>
+<h4>2. Tabla de distribucion</h4>
+<div class="scroll" role="region" aria-label="Distribución del patio (respuesta 2)" tabindex="0">
+<table>
+<caption>Distribución del patio (respuesta 2)</caption>
+<thead><tr>
+<th scope="col">Zona del huerto</th>
+<th scope="col">Superficie (m²)</th>
+<th scope="col">Dimensiones aprox.</th>
+<th scope="col">Uso y función en el diseño</th>
+</tr></thead><tbody>
+<tr><th scope="row">Bancal 1 (Norte - Invierno/Raíz)</th><td>3,60 m²</td><td>3,00 m × 1,20 m</td><td>Habas, ajos y rábanos; permite trabajar sin pisar la tierra.</td></tr>
+<tr><th scope="row">Bancal 2 (Centro - Hoja/Legumbre)</th><td>3,60 m²</td><td>3,00 m × 1,20 m</td><td>Lechugas, acelgas y guisantes; rotación escalonada de primavera.</td></tr>
+<tr><th scope="row">Bancal 3 (Sur - Sol directo/Fruto)</th><td>3,60 m²</td><td>3,00 m × 1,20 m</td><td>Calabacín, judía verde y aromáticas (albahaca, romero, caléndula).</td></tr>
+<tr><th scope="row">Pasillos de tránsito y trabajo</th><td>7,20 m²</td><td>Pasillos de 0,60 m</td><td>Circulación segura de 24 alumnos en parejas; evita compactación.</td></tr>
+<tr><th scope="row">Zona de herramientas y acopio</th><td>2,00 m²</td><td>2,00 m × 1,00 m</td><td>Apoyo para azadas, rastrillos, regaderas y sacos de sustrato/compost.</td></tr>
+<tr class="total"><th scope="row">Total</th><td>20,00 m²</td><td>20 m² útiles</td><td>Suma exacta de la superficie disponible en el patio.</td></tr>
+</tbody></table></div>
+<h4>3. Tabla de cultivos</h4>
+<div class="scroll" role="region" aria-label="Cultivos (respuesta 2)" tabindex="0">
+<table class="wide">
+<caption>Cultivos (respuesta 2)</caption>
+<thead><tr>
+<th scope="col">Cultivo</th>
+<th scope="col">Tipo / Variedad</th>
+<th scope="col">Siembra o plantación</th>
+<th scope="col">Cosecha estimada</th>
+<th scope="col">Marco o densidad</th>
+<th scope="col">Notas para Madrid (ene-may)</th>
+</tr></thead><tbody>
+<tr><th scope="row">Habas</th><td>Vicia faba (enana o de grano)</td><td>Finales de enero</td><td>Finales de abril - mayo</td><td>25 cm entre plantas; 40 cm entre líneas</td><td>Resiste heladas moderadas; fija nitrógeno en suelo compactado.</td></tr>
+<tr><th scope="row">Ajos</th><td>Ajo morado / blanco</td><td>Finales de enero</td><td>Finales de mayo (tierno/seco)</td><td>12-15 cm entre dientes; 30 cm entre líneas</td><td>Necesita frío inicial y buen drenaje; sin exceso de riego.</td></tr>
+<tr><th scope="row">Rábanos</th><td>Variedad temprana de ciclo corto</td><td>Febrero y marzo (escalonado)</td><td>Marzo - abril (3-4 semanas)</td><td>5 cm entre plantas; 20 cm entre líneas</td><td>Motivador para el alumnado por su rapidez; afloja tierra superficial.</td></tr>
+<tr><th scope="row">Guisantes</th><td>Tirabeque o guisante enano</td><td>Febrero</td><td>Abril - mayo</td><td>8-10 cm entre plantas; 40 cm entre líneas</td><td>Prefiere temperaturas suaves antes del calor de mayo.</td></tr>
+<tr><th scope="row">Lechugas</th><td>Romana / hoja de roble / maravilla</td><td>Plantel desde mediados de febrero</td><td>Abril - mayo</td><td>25 × 25 cm</td><td>Riego regular; proteger si hay heladas tardías o viento seco.</td></tr>
+<tr><th scope="row">Acelgas</th><td>Pencas blancas o amarillas</td><td>Plantel finales de febrero</td><td>Desde abril hasta mayo</td><td>25-30 cm entre plantas; 40 cm entre líneas</td><td>Aguanta bien variaciones térmicas de la primavera madrileña.</td></tr>
+<tr><th scope="row">Calabacín</th><td>Mata baja (evita invadir pasillos)</td><td>Finales de marzo / abril (tras riesgo fuerte de heladas)</td><td>Finales de mayo</td><td>80-90 cm entre plantas</td><td>Muy sensible a heladas; requiere calor y aporte orgánico previo.</td></tr>
+<tr><th scope="row">Judía verde</th><td>Enana de mata</td><td>Abril</td><td>Mayo</td><td>15-20 cm entre plantas; 40 cm entre líneas</td><td>Sembrar cuando la temperatura nocturna suba; buen cierre de ciclo.</td></tr>
+<tr><th scope="row">Caléndula y aromáticas</th><td>Caléndula, romero, albahaca (abril)</td><td>Febrero (romero/caléndula) y abril (albahaca)</td><td>Floración y hoja de marzo a mayo</td><td>Bordes y cabeceras de bancal</td><td>Atraen polinizadores y fauna auxiliar; embellecen el huerto.</td></tr>
+</tbody></table></div>
+<h4>4. Tabla de presupuesto</h4>
+<div class="scroll" role="region" aria-label="Presupuesto (respuesta 2)" tabindex="0">
+<table class="wide">
+<caption>Presupuesto (respuesta 2)</caption>
+<thead><tr>
+<th scope="col">Concepto / Insumo</th>
+<th scope="col">Cantidad</th>
+<th scope="col">Precio unitario (IVA incl.)</th>
+<th scope="col">Subtotal (IVA incl.)</th>
+<th scope="col">Tienda / Referencia España</th>
+</tr></thead><tbody>
+<tr><th scope="row">Sustrato universal ecológico / mantillo (saco 50 L)</th><td>4 sacos</td><td>9,50 €</td><td>38,00 €</td><td>Leroy Merlin España / garden center local</td></tr>
+<tr><th scope="row">Humus de lombriz ecológico (saco 20 L)</th><td>3 sacos</td><td>11,50 €</td><td>34,50 €</td><td>Leroy Merlin España / tienda agrícola</td></tr>
+<tr><th scope="row">Semillas ecológicas variadas (habas, rábano, guisante, judía, calabacín, caléndula)</th><td>8 sobres</td><td>2,75 €</td><td>22,00 €</td><td>Batlle / Semillas ecológicas (tiendas online/físicas ES)</td></tr>
+<tr><th scope="row">Plantel ecológico en bandeja/maceta (lechuga, acelga, romero, albahaca)</th><td>24 unidades</td><td>1,25 €</td><td>30,00 €</td><td>Vivero / garden center Comunidad de Madrid</td></tr>
+<tr><th scope="row">Cordel de rafia o yute natural + estacas de madera para delimitar bancales</th><td>1 lote</td><td>12,00 €</td><td>12,00 €</td><td>Ferretería / Leroy Merlin España</td></tr>
+<tr><th scope="row">Guantes de trabajo talla juvenil/adulta (lote básico de reposición/apoyo)</th><td>4 pares</td><td>2,50 €</td><td>10,00 €</td><td>Ferretería / almacén laboral España</td></tr>
+<tr class="total"><th scope="row">Total presupuesto (IVA incluido)</th><td>—</td><td>—</td><td>146,50 €</td><td>Dentro del tope máximo de 150,00 € (margen 3,50 €).</td></tr>
+</tbody></table></div>
+<h4>5. Calendario de tareas por semanas</h4>
+<p>Sesiones de 2 horas semanales (por ejemplo, lunes o miércoles en franja lectiva), organizadas en rotación de subgrupos (6-8 alumnos por tarea) para 24 estudiantes de 4.º de ESO.</p>
+<p><strong>Semana 1 (11-15 ene 2027 - 2 h):</strong> Presentación, normas de seguridad y replanteo de 20 m² con estacas y cordel (bancales, pasillos de 60 cm y zona de herramientas).</p>
+<p><strong>Semana 2 (18-22 ene 2027 - 2 h):</strong> Descompactación superficial con azada y mullido con rastrillo en los tres bancales; retirada de piedras y residuos.</p>
+<p><strong>Semana 3 (25-29 ene 2027 - 2 h):</strong> Incorporación de sustrato ecológico y humus de lombriz; nivelado de bancales y siembra directa de habas y ajos.</p>
+<p><strong>Semana 4 (1-5 feb 2027 - 2 h):</strong> Siembra escalonada de rábanos (tanda 1) y guisantes; riego suave con regadera y registro en cuaderno de campo.</p>
+<p><strong>Semana 5 (8-12 feb 2027 - 2 h):</strong> Escarda manual de malas hierbas incipientes, revisión de humedad cerca del grifo (menos de 10 m) y plantación de romero y caléndula.</p>
+<p><strong>Semana 6 (15-19 feb 2027 - 2 h):</strong> Plantación de plantel de lechugas y acelgas; segunda tanda de rábanos y reparto de turnos de riego.</p>
+<p><strong>Semana 7 (22-26 feb 2027 - 2 h):</strong> Aporcado suave de habas y guisantes, aireado superficial de pasillos sin invadir bancales y control de plagas/enfermedades.</p>
+<p><strong>Semana 8 (1-5 mar 2027 - 2 h):</strong> Cosecha inicial de rábanos (tanda 1), siembra de tercera tanda de rábanos y tutorado bajo o sujeción de guisantes si es necesario.</p>
+<p><strong>Semana 9 (8-12 mar 2027 - 2 h):</strong> Escarda, aporte ligero de humus en zonas de mayor consumo y medición del crecimiento de cultivos de invierno.</p>
+<p><strong>Semana 10 (15-19 mar 2027 - 2 h):</strong> Cosecha de hojas exteriores de acelga y rábanos; preparación de hueco para cultivos de primavera-verano.</p>
+<p><strong>Semana 11 (22-26 mar 2027 - 2 h):</strong> Siembra/plantación temprana de calabacín (protegido si se prevén heladas nocturnas) y ajuste de frecuencia de riego.</p>
+<p><strong>Semana 12 (29 mar-2 abr 2027 - 2 h):</strong> Cosecha de lechugas y rábanos; deshierbe manual y mantenimiento de la zona de herramientas y regaderas.</p>
+<p><strong>Semana 13 (5-9 abr 2027 - 2 h):</strong> Siembra de judía verde y plantación de albahaca; control preventivo de pulgón y fauna auxiliar.</p>
+<p><strong>Semana 14 (12-16 abr 2027 - 2 h):</strong> Cosecha de guisantes y acelgas; aclareo y escarda en bancales centrales.</p>
+<p><strong>Semana 15 (19-23 abr 2027 - 2 h):</strong> Cosecha de habas tiernas/maduras y lechugas; refuerzo de riegos al aumentar las horas y radiación solar.</p>
+<p><strong>Semana 16 (26-30 abr 2027 - 2 h):</strong> Entutorado o guiado suave de judías/guisantes, retirada de restos de habas agotadas y aporte de mantillo donde quede hueco.</p>
+<p><strong>Semana 17 (3-7 may 2027 - 2 h):</strong> Cosecha de ajos tiernos o revisión de bulbos, escarda y control de humedad del suelo con el aumento de temperaturas.</p>
+<p><strong>Semana 18 (10-14 may 2027 - 2 h):</strong> Cosecha de judías verdes, acelgas y calabacines incipientes; vigilancia de plagas de primavera (pulgón, orugas).</p>
+<p><strong>Semana 19 (17-21 may 2027 - 2 h):</strong> Cosecha escalonada de calabacín y judía verde; poda de hojas dañadas o amarillentas y limpieza de pasillos.</p>
+<p><strong>Semana 20 (24-28 may 2027 - 2 h):</strong> Cosecha principal de final de curso, recolección de semillas o esquejes si procede y evaluación del huerto con el grupo.</p>
+<p><strong>Cierre (31 may 2027 - sesión final/cierre):</strong> Última cosecha, limpieza y guardado de azadas, rastrillos y regaderas, cierre del grifo y entrega del balance final del proyecto.</p>
+<h4>6. Riesgos de prevencion</h4>
+<p><strong>Golpes y cortes con herramientas manuales (azadas y rastrillos):</strong> Mantener distancia de seguridad mínima de 2 metros entre alumnos al cavar o rastrillar; no levantar la azada por encima de la cintura; dejar siempre las púas del rastrillo hacia abajo; usar calzado cerrado y guantes cuando proceda.</p>
+<p><strong>Sobreesfuerzos lumbares y fatiga en suelo compactado:</strong> Alternar tareas cada 20-30 minutos (cavar, rastrillar, regar, anotar datos), flexionar rodillas al levantar sacos o cubos y no trabajar de forma continua en postura encorvada.</p>
+<p><strong>Resbalones, tropiezos y charcos cerca del grifo:</strong> Mantener los pasillos libres de herramientas y mangueras/regaderas tiradas; cerrar bien el grifo tras llenar regaderas y evitar encharcamientos en la zona de acceso.</p>
+<p><strong>Exposición solar y deshidratación en primavera:</strong> En abril y mayo, programar las tareas más físicas en las primeras horas de la mañana, fomentar el uso de gorra y crema solar si la sesión es al mediodía, y tener agua potable disponible.</p>
+<p><strong>Riesgo fitosanitario y manipulación de tierra/insumos:</strong> Lavado de manos obligatorio al terminar cada sesión de 2 horas; evitar llevarse las manos a cara o boca durante el trabajo; usar solo insumos ecológicos autorizados y respetar los tiempos de lavado antes de consumir hortalizas.</p>
+<h4>7. Los 3 datos del plan que mas conviene revisar</h4>
+<p><strong>Estado real y profundidad de la tierra compactada del patio (y posible presencia de gravas, escombros o restos de alquitrán/pavimento):</strong> Condiciona cuánto esfuerzo requiere preparar los 20 m² en enero y si hace falta ajustar la proporción de sustrato/humus dentro del presupuesto.</p>
+<p><strong>Calendario escolar exacto de la Comunidad de Madrid y días festivos/evaluaciones entre el 11 de enero y el 31 de mayo de 2027:</strong> Permite encajar las 20 semanas de sesiones de 2 horas sin perder riegos críticos ni cosechas por festivos, excursiones o exámenes.</p>
+<p><strong>Disponibilidad real de manguera o conexión en el grifo (a menos de 10 m) y turnos de riego en fines de semana/vacaciones:</strong> Aunque hay regaderas, saber si se puede llenar rápido junto al grifo y quién riega en Semana Santa o puentes evita que los cultivos de primavera se sequen.</p>
+</div></details>
+</article>
+<article class="card" aria-labelledby="r3">
+<header class="card-head">
+<div><h3 id="r3">Respuesta 3</h3><p class="who">Gemini · prompt escrito por Gemini tras el meta-prompt</p></div>
+<p class="stake score"><span class="sr-only">Puntuación: </span><b>19</b><span aria-hidden="true">/</span><span class="sr-only"> de </span>20</p>
+</header>
+
+<div class="actions"><a class="btn" href="https://share.gemini.google/4JFaDK8CAXcJ">Abrir la conversación en Gemini</a></div>
+<details><summary>Ver respuesta completa</summary><div class="answer">
+<p class="note">Texto copiado de Gemini. Las tablas se han rehecho a partir del texto pegado; el formato original se ve en la conversación enlazada.</p><h4>Plan técnico de huerto escolar agroecológico (Madrid capital — 2027)</h4>
+<h4>1. Zonificación y distribución del espacio (Total exacto = 20 m²)</h4>
+<p>El patio dispone de 20 m² de suelo de tierra compactada con ~6 horas de sol directo y toma de agua a menos de 10 m. Para trabajar con 24 alumnos (4 grupos de 6) sin compactar las zonas de cultivo ni generar atascos, se diseña un trazado de 4 parcelas en tierra (perfiladas con azada y ligeramente elevadas mediante aporte de materia orgánica y suelo de los pasillos) de 1,0 m de ancho (alcance cómodo desde ambos lados sin pisar) por 2,5 m de largo.</p>
+<div class="scroll" role="region" aria-label="Zonificación (respuesta 3)" tabindex="0">
+<table>
+<caption>Zonificación (respuesta 3)</caption>
+<thead><tr>
+<th scope="col">Zona del huerto</th>
+<th scope="col">Dimensiones</th>
+<th scope="col">Superficie (m²)</th>
+<th scope="col">Función agroecológica y organizativa</th>
+</tr></thead><tbody>
+<tr><th scope="row">Parcela 1 (Norte/Fondo)</th><td>2,50 m × 1,00 m</td><td>2,50 m²</td><td>Cultivos de hoja y raíz de ciclo corto / escalonado (rábano, espinaca, lechuga).</td></tr>
+<tr><th scope="row">Parcela 2</th><td>2,50 m × 1,00 m</td><td>2,50 m²</td><td>Cultivos de invierno-primavera y leguminosas tempranas (guisante/tirabeque, haba o acelga).</td></tr>
+<tr><th scope="row">Parcela 3</th><td>2,50 m × 1,00 m</td><td>2,50 m²</td><td>Cultivos de primavera y escalonamiento (cebolleta, lechuga, judía verde de mata baja).</td></tr>
+<tr><th scope="row">Parcela 4 (Frente/Sol)</th><td>2,50 m × 1,00 m</td><td>2,50 m²</td><td>Biodiversidad, flores insectario/trampa y cultivos de ciclo rápido (caléndula, tagete, rábano/lechuga).</td></tr>
+<tr><th scope="row">Pasillo central longitudinal</th><td>8,00 m × 0,60 m</td><td>4,80 m²</td><td>Circulación principal de alumnos, carretilla/cubos y manguera sin invadir parcelas.</td></tr>
+<tr><th scope="row">Pasillos transversales (2 uds.)</th><td>2 × (2,00 m × 0,60 m)</td><td>2,40 m²</td><td>Acceso lateral a las 4 parcelas para que los 4 grupos operen en paralelo.</td></tr>
+<tr><th scope="row">Zona de acopio, agua y manejo</th><td>2,80 m × 1,00 m</td><td>2,80 m²</td><td>Apoyo junto a la toma de agua (a &lt;10 m): manguera, regaderas, herramientas, sacos y malla.</td></tr>
+<tr class="total"><th scope="row">TOTAL</th><td>—</td><td>20,00 m²</td><td>10,00 m² cultivo + 7,20 m² pasillos + 2,80 m² acopio/agua = 20,00 m².</td></tr>
+</tbody></table></div>
+<p><strong>Verificación matemática:</strong> 2,50 × 4 + 4,80 + 2,40 + 2,80 = 10,00 + 7,20 + 2,80 = <strong>20,00 m²</strong></p>
+<h4>2. Planificación y tabla de cultivos (cosecha antes del 01/06/2027)</h4>
+<p>En Madrid capital, entre enero y mediados de marzo las temperaturas nocturnas pueden bajar de 0 °C y el crecimiento vegetativo es lento; a partir de finales de marzo y abril el ritmo se acelera. Por ello se combinan planteles de invierno-primavera (ganan 3–4 semanas frente a semilla), siembras directas resistentes al frío (rábano, espinaca, guisante/tirabeque) y escalonamientos o siembras de primavera (judía verde de mata baja, segunda tanda de rábano/lechuga) que cierran ciclo antes del 1 de junio de 2027.</p>
+<div class="scroll" role="region" aria-label="Cultivos (respuesta 3)" tabindex="0">
+<table class="wide">
+<caption>Cultivos (respuesta 3)</caption>
+<thead><tr>
+<th scope="col">Cultivo</th>
+<th scope="col">Variedad recomendada para Madrid</th>
+<th scope="col">Formato</th>
+<th scope="col">Superficie ocupada</th>
+<th scope="col">Marco de plantación</th>
+<th scope="col">Fecha siembra / trasplante</th>
+<th scope="col">Fecha estimada cosecha</th>
+</tr></thead><tbody>
+<tr><th scope="row">Rábano (1.ª tanda)</th><td>Red Meat / Cherry Belle (ciclo corto)</td><td>Semilla (directa)</td><td>1,00 m² (P1)</td><td>Líneas a 15 cm; aclareo a 4–5 cm</td><td>18/01/2027</td><td>15/03/2027 – 22/03/2027</td></tr>
+<tr><th scope="row">Espinaca</th><td>Viroflay / Gigante de Invierno</td><td>Semilla (directa)</td><td>1,50 m² (P1)</td><td>Líneas a 25 cm; plantas a 10 cm</td><td>18/01/2027</td><td>12/04/2027 – 10/05/2027</td></tr>
+<tr><th scope="row">Guisante / Tirabeque</th><td>Tirabeque de mata baja o Guisante enano</td><td>Semilla (directa)</td><td>1,50 m² (P2)</td><td>Doble hilera a 40 cm; 8–10 cm entre golpes</td><td>25/01/2027</td><td>26/04/2027 – 24/05/2027</td></tr>
+<tr><th scope="row">Acelga</th><td>Amarilla de Lyon o Penca blanca</td><td>Plantel</td><td>1,00 m² (P2)</td><td>40 cm entre líneas × 30 cm entre plantas</td><td>01/02/2027</td><td>19/04/2027 – 24/05/2027</td></tr>
+<tr><th scope="row">Lechuga (1.ª tanda)</th><td>Maravilla de Verano / Hoja de Roble</td><td>Plantel</td><td>1,25 m² (P3)</td><td>30 cm × 30 cm</td><td>08/02/2027</td><td>12/04/2027 – 26/04/2027</td></tr>
+<tr><th scope="row">Cebolleta</th><td>Babosa / Cebolleta blanca</td><td>Plantel</td><td>1,25 m² (P3)</td><td>25 cm × 12 cm</td><td>08/02/2027</td><td>26/04/2027 – 24/05/2027</td></tr>
+<tr><th scope="row">Caléndula y Tagete</th><td>Calendula officinalis / Tagetes patula</td><td>Semilla / Plantel</td><td>1,00 m² (P4, borde)</td><td>30 cm × 30 cm en bordes de parcela</td><td>15/02/2027 (semilla/plantel)</td><td>19/04/2027 – 24/05/2027 (floración/semilla)</td></tr>
+<tr><th scope="row">Judía verde de mata baja</th><td>Contender / Rocadora (enana, sin tutorado alto)</td><td>Semilla (directa)</td><td>1,50 m² (P4, tras desbroce/preparación)</td><td>Líneas a 45 cm; 10–15 cm entre plantas</td><td>05/04/2027 (pasadas heladas fuertes)</td><td>24/05/2027 – 31/05/2027</td></tr>
+<tr><th scope="row">Rábano / Lechuga (2.ª tanda)</th><td>Rábano redondo / Lechuga romana mini</td><td>Semilla / Plantel</td><td>1,00 m² (P1, tras cosechar 1.ª tanda)</td><td>Rábano 15×5 cm; lechuga 25×25 cm</td><td>22/03/2027 (rábano) / 19/04/2027 (lechuga)</td><td>10/05/2027 – 31/05/2027</td></tr>
+</tbody></table></div>
+<p>Asociaciones y escalonamientos clave:</p>
+<p><strong>Leguminosa + hoja/raíz:</strong> El guisante/tirabeque fija nitrógeno atmosférico mediante Rhizobium y convive bien con cultivos de porte bajo sin sombrearlos en exceso.</p>
+<p><strong>Flores acompañantes (Parcela 4):</strong> Caléndula y tagete atraen insectos auxiliares (sírfidos, mariquitas) y ayudan a repeler nematodos y pulgones en el entorno.</p>
+<p><strong>Escalonamiento real:</strong> En la Parcela 1, los rábanos sembrados el 18/01 se cosechan a mediados de marzo y dejan espacio para una segunda tanda rápida o lechugas de ciclo corto antes del 31/05.</p>
+<h4>3. Presupuesto desglosado (≤ 150,00 € IVA inc.)</h4>
+<p>Se prioriza descompactar y airear el suelo arcilloso/compactado mediante materia orgánica (humus de lombriz y fibra de coco/sustrato), plantel para cultivos sensibles al frío inicial, malla térmica contra heladas y manguera + sistema de riego económico para apoyar los riegos y periodos sin clase. (Material ya disponible a 0 €: azadas, rastrillos y regaderas).</p>
+<div class="scroll" role="region" aria-label="Presupuesto (respuesta 3)" tabindex="0">
+<table class="wide">
+<caption>Presupuesto (respuesta 3)</caption>
+<thead><tr>
+<th scope="col">Concepto</th>
+<th scope="col">Cantidad</th>
+<th scope="col">Tienda / referencia en España</th>
+<th scope="col">Precio unitario</th>
+<th scope="col">Total con IVA</th>
+</tr></thead><tbody>
+<tr><th scope="row">Humus de lombriz (20 L/saco, mejora suelo y fertilidad)</th><td>2 sacos</td><td>Leroy Merlin / Verdecora / Cooperativa</td><td>12,00 €</td><td>24,00 €</td></tr>
+<tr><th scope="row">Fibra de coco o sustrato universal (50 L/saco, aireación y drenaje)</th><td>2 sacos</td><td>Leroy Merlin / Almacén jardinería</td><td>9,50 €</td><td>19,00 €</td></tr>
+<tr><th scope="row">Plantel de temporada (acelga, lechuga, cebolleta — 3 bandejas de 12 uds.)</th><td>3 bandejas</td><td>Vivero / Centro de jardinería Madrid</td><td>4,50 €</td><td>13,50 €</td></tr>
+<tr><th scope="row">Semillas hortícolas y flores (rábano, espinaca, guisante, judía, caléndula, tagete)</th><td>6 sobres</td><td>Leroy Merlin / Verdecora / Semillería</td><td>2,30 € (media)</td><td>13,80 €</td></tr>
+<tr><th scope="row">Malla térmica antiheladas (30 g/m², rollo 2 m × 10 m = 20 m²)</th><td>1 rollo</td><td>Leroy Merlin / Ferretería agrícola</td><td>14,90 €</td><td>14,90 €</td></tr>
+<tr><th scope="row">Manguera de riego 15 m + conector de grifo (alcance &lt;10 m garantizado)</th><td>1 set</td><td>Leroy Merlin / Ferretería</td><td>16,50 €</td><td>16,50 €</td></tr>
+<tr><th scope="row">Kit básico de riego por goteo / microtubos y reguladores (apoyo/ausencias)</th><td>1 kit</td><td>Leroy Merlin / Riego agrícola</td><td>18,50 €</td><td>18,50 €</td></tr>
+<tr><th scope="row">Rafia de tutorado y estacas/tutores bajos</th><td>1 pack</td><td>Vivero / Leroy Merlin</td><td>7,50 €</td><td>7,50 €</td></tr>
+<tr><th scope="row">TOTAL PRESUPUESTO</th><td>—</td><td>—</td><td>—</td><td>127,70 €</td></tr>
+<tr><th scope="row">REMANENTE DISPONIBLE</th><td>—</td><td>Margen de seguridad (reposición / jabón potásico)</td><td>—</td><td>22,30 €</td></tr>
+</tbody></table></div>
+<p><strong>Total final:</strong> 127,70 € (IVA incluido) sobre un límite de 150,00 € → Remanente de 22,30 €.</p>
+<h4>4. Cronograma semanal de tareas y reparto por grupos (11 enero – 31 mayo 2027)</h4>
+<h5>Optimización de las 2 horas semanales (24 alumnos = 4 grupos de 6: A, B, C, D)</h5>
+<p>Para evitar tiempos muertos con herramientas limitadas (azadas, rastrillos, regaderas) y 20 m² de espacio:</p>
+<p><strong>Rotación en estaciones de 25–30 min (con 5 min de transición y puesta en común final):</strong> cada grupo tiene una misión clara por bloque o rota entre Parcelas 1–2, Parcelas 3–4, Pasillos/Acopio/Riego y Registro/Observación/Apoyo.</p>
+<p><strong>Regla de seguridad:</strong> Nunca más de 6 personas dentro o junto a una misma parcela; quien no cava o rastrilla, perfila bordes, transporta materia orgánica en regaderas/cubos o registra datos en cuaderno.</p>
+<h5>Calendario de 20 semanas lectivas (11/01/2027 – 31/05/2027)</h5>
+<p><strong>Semana 1 (lun 11/01):</strong> Replanteo de los 20 m², delimitación de parcelas (P1–P4), pasillos y zona de agua; descompactación superficial con azada y rastrillo.</p>
+<p class="grupo"><strong>Grupo A:</strong> Mide y marca P1 y P2 + pasillo adyacente. <strong>Grupo B:</strong> Mide y marca P3 y P4 + zona de agua. <strong>Grupo C:</strong> Rompe costra superficial con azada en P1–P2. <strong>Grupo D:</strong> Rompe costra con azada en P3–P4 y acondiciona acopio.</p>
+<p><strong>Semana 2 (lun 18/01):</strong> Incorporación de humus de lombriz y fibra de coco/sustrato; nivelado con rastrillo; siembra directa de rábano (1.ª tanda) y espinaca en P1.</p>
+<p class="grupo"><strong>Grupo A:</strong> Mezcla enmiendas y rastrilla P1. <strong>Grupo B:</strong> Siembra rábano y espinaca en P1 y riega suavemente. <strong>Grupo C:</strong> Mezcla enmiendas y perfila P2. <strong>Grupo D:</strong> Conecta manguera/toma de agua y verifica drenaje de pasillos.</p>
+<p><strong>Semana 3 (lun 25/01):</strong> Siembra directa de guisante/tirabeque en P2; instalación de protección con malla térmica sobre siembras recientes ante heladas nocturnas.</p>
+<p class="grupo"><strong>Grupo A:</strong> Abre surcos y siembra guisante/tirabeque en P2. <strong>Grupo B:</strong> Coloca y sujeta malla térmica en P1 y P2. <strong>Grupo C:</strong> Acondiciona P3 (enmienda y rastrillado). <strong>Grupo D:</strong> Revisa humedad del suelo y anota temperaturas/incidencias.</p>
+<p><strong>Semana 4 (lun 01/02):</strong> Trasplante de acelga en P2; limpieza de malas hierbas incipientes a mano/azada superficial en pasillos.</p>
+<p class="grupo"><strong>Grupo A:</strong> Trasplanta acelga en P2 y riega con regadera. <strong>Grupo B:</strong> Deshierba pasillos y bordes sin pisar parcelas. <strong>Grupo C:</strong> Prepara surcos/marcos en P3. <strong>Grupo D:</strong> Revisa anclajes de malla térmica y organiza herramientas.</p>
+<p><strong>Semana 5 (lun 08/02):</strong> Trasplante de lechuga (1.ª tanda) y cebolleta en P3; control de emergencia de rábano y espinaca en P1.</p>
+<p class="grupo"><strong>Grupo A:</strong> Trasplanta lechuga en P3. <strong>Grupo B:</strong> Trasplanta cebolleta en P3 y riega P3. <strong>Grupo C:</strong> Observa emergencia en P1 y retira restos secos. <strong>Grupo D:</strong> Mantiene pasillos limpios y revisa riego.</p>
+<p><strong>Semana 6 (lun 15/02):</strong> Siembra/trasplante de caléndula y tagete en bordes de P4; primer aclareo ligero de rábano/espinaca si hay exceso de densidad.</p>
+<p class="grupo"><strong>Grupo A:</strong> Planta/siembra caléndula y tagete en P4. <strong>Grupo B:</strong> Aclarea rábano/espinaca en P1 con cuidado. <strong>Grupo C:</strong> Revisa estado de acelga y guisante en P2. <strong>Grupo D:</strong> Comprueba estado de malla térmica y riego.</p>
+<p><strong>Semana 7 (lun 22/02):</strong> Aporcado suave de guisante/tirabeque y cebolleta; escarda manual de malas hierbas en P1–P3.</p>
+<p class="grupo"><strong>Grupo A:</strong> Aporca guisante/tirabeque en P2. <strong>Grupo B:</strong> Aporca cebolleta en P3. <strong>Grupo C:</strong> Escarda manual en P1 y P2. <strong>Grupo D:</strong> Escarda manual en P3 y P4 y riega.</p>
+<p><strong>Semana 8 (lun 01/03):</strong> Colocación de tutores bajos/rafia para guisante/tirabeque; revisión de posibles heladas tardías y refuerzo de malla si procede.</p>
+<p class="grupo"><strong>Grupo A:</strong> Coloca tutores/rafia en P2. <strong>Grupo B:</strong> Revisa y ajusta malla térmica según parte meteorológico. <strong>Grupo C:</strong> Aclarea plantas en P1 y P3. <strong>Grupo D:</strong> Limpia pasillos y revisa toma/manguera.</p>
+<p><strong>Semana 9 (lun 08/03):</strong> Escarda y aireación superficial entre líneas (sin dañar raíces); preparación parcial de espacio libre en P1 para 2.ª tanda.</p>
+<p class="grupo"><strong>Grupo A:</strong> Aireación superficial y escarda en P1. <strong>Grupo B:</strong> Escarda y riego en P2. <strong>Grupo C:</strong> Escarda y riego en P3. <strong>Grupo D:</strong> Revisa P4 y prepara compost/restos vegetales.</p>
+<p><strong>Semana 10 (lun 15/03):</strong> Primera cosecha temprana de rábano (1.ª tanda) en P1; revisión fitosanitaria preventiva (pulgón, caracoles/babosas).</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha y lava/clasifica rábanos de P1. <strong>Grupo B:</strong> Inspecciona hojas en busca de plagas en P1–P2. <strong>Grupo C:</strong> Inspecciona P3–P4 y escarda. <strong>Grupo D:</strong> Riega parcelas y anota cosecha.</p>
+<p><strong>Semana 11 (lun 22/03):</strong> Cierre de cosecha de rábano (1.ª tanda) y siembra de rábano/lechuga (2.ª tanda) en hueco liberado de P1; preparación de protocolo pre-Semana Santa.</p>
+<p class="grupo"><strong>Grupo A:</strong> Finaliza cosecha de rábano y prepara hueco en P1. <strong>Grupo B:</strong> Siembra 2.ª tanda en P1 y riega. <strong>Grupo C:</strong> Monta/ajusta sistema de riego de apoyo y malla para vacaciones. <strong>Grupo D:</strong> Elabora lista de turnos voluntarios y revisión final.</p>
+<p><strong>Semana 12 (lun 29/03 — SEMANA SANTA / PERIODO NO LECTIVO):</strong> Sin clase lectiva ordinaria. Aplicación del Protocolo de Semana Santa y puentes (riego de apoyo/goteo o turno voluntario de alumnos/docente, ventilación en horas centrales si hay malla y revisión de humedad).</p>
+<p class="grupo"><strong>Grupos A, B, C y D:</strong> Participación rotativa voluntaria o revisión del docente según cuadrante acordado la semana 11.</p>
+<p><strong>Semana 13 (lun 05/04):</strong> Evaluación post-Semana Santa; siembra directa de judía verde de mata baja en P4 (tras desbroce y mullido) y retirada progresiva de malla térmica en horas diurnas cálidas.</p>
+<p class="grupo"><strong>Grupo A:</strong> Evalúa estado general del huerto tras Semana Santa. <strong>Grupo B:</strong> Prepara surcos y siembra judía verde en P4. <strong>Grupo C:</strong> Retira/pliega malla térmica de zonas ya templadas. <strong>Grupo D:</strong> Deshierba pasillos y riega.</p>
+<p><strong>Semana 14 (lun 12/04):</strong> Inicio de cosecha de lechuga (1.ª tanda) en P3 y espinaca en P1; escarda en P2 y P4.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha lechuga en P3. <strong>Grupo B:</strong> Cosecha espinaca en P1. <strong>Grupo C:</strong> Escarda y apoya guisante en P2. <strong>Grupo D:</strong> Revisa emergencia de judía verde en P4 y riega.</p>
+<p><strong>Semana 15 (lun 19/04):</strong> Inicio de cosecha de acelga en P2 y floración de caléndula/tagete en P4; siembra/trasplante de apoyo en hueco libre de P1.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha hojas exteriores de acelga en P2. <strong>Grupo B:</strong> Completa siembra/trasplante en P1. <strong>Grupo C:</strong> Monitoriza plagas (pulgón/orugas) en P2–P3. <strong>Grupo D:</strong> Riega y limpia zona de acopio.</p>
+<p><strong>Semana 16 (lun 26/04):</strong> Inicio de cosecha de guisante/tirabeque en P2 y cebolleta en P3; continuidad de cosecha de lechuga y acelga.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha guisante/tirabeque en P2. <strong>Grupo B:</strong> Cosecha cebolleta en P3. <strong>Grupo C:</strong> Cosecha lechuga/acelga y escarda. <strong>Grupo D:</strong> Riega y registra pesos/unidades cosechadas.</p>
+<p><strong>Semana 17 (lun 03/05):</strong> Cosecha escalonada de guisante/tirabeque, acelga y cebolleta; aclareo y escarda de judía verde en P4.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha en P2 y P3. <strong>Grupo B:</strong> Aclara y escarda judía verde en P4. <strong>Grupo C:</strong> Escarda pasillos y bordes. <strong>Grupo D:</strong> Riega con mayor frecuencia por aumento de temperaturas en Madrid.</p>
+<p><strong>Semana 18 (lun 10/05):</strong> Cosecha de 2.ª tanda (rábano/lechuga) en P1 y cosecha continuada de acelga, guisante y cebolleta; revisión de floración/vaina en judía verde.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha 2.ª tanda en P1. <strong>Grupo B:</strong> Cosecha acelga/guisante en P2. <strong>Grupo C:</strong> Revisa judía verde en P4 y controla plagas. <strong>Grupo D:</strong> Riega y mantiene orden de herramientas.</p>
+<p><strong>Semana 19 (lun 17/05):</strong> Cosecha intensiva de primavera en P1, P2 y P3; aporcado ligero y riego profundo de judía verde en P4.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha en P1 y P3. <strong>Grupo B:</strong> Cosecha en P2. <strong>Grupo C:</strong> Aporca y riega P4. <strong>Grupo D:</strong> Deshierba y prepara cierre de ciclo.</p>
+<p><strong>Semana 20 (lun 24/05 – lun 31/05):</strong> Cosecha final de todos los cultivos (incluyendo judía verde de mata baja en P4 y últimas lechugas/acelgas/rábanos antes del 1 de junio); limpieza general, recogida de herramientas/malla y balance agroecológico final.</p>
+<p class="grupo"><strong>Grupo A:</strong> Cosecha final en P1 y P2. <strong>Grupo B:</strong> Cosecha final de judía verde en P4 y P3. <strong>Grupo C:</strong> Limpia pasillos, enrolla manguera y guarda malla. <strong>Grupo D:</strong> Limpia herramientas, ordena zona de agua y presenta balance del curso.</p>
+<h4>5. Plan de gestión de riesgos y contingencias</h4>
+<h5>(a) Heladas de enero–febrero y heladas tardías en Madrid</h5>
+<p><strong>Prevención:</strong> Cubrir las parcelas sembradas o trasplantadas con malla térmica de 30 g/m² antes de las horas de frío, sujetándola bien en los bordes con tierra o piedras/estacas para que no la levante el viento. Mantener el suelo ligeramente húmedo (nunca encharcado) antes de una helada nocturna: el agua acumula calor diurno y amortigua oscilaciones térmicas.</p>
+<p><strong>Actuación ante helada o helada tardía:</strong> No pisar ni manipular bruscamente las plantas heladas mientras estén congeladas. Destapar de forma gradual cuando suba la temperatura diurna para evitar golpes térmicos y quemaduras por sol directo sobre tejidos mojados/fríos.</p>
+<h5>(b) Supervivencia en Semana Santa y puentes sin riego diario</h5>
+<p><strong>Antes de la ausencia:</strong> Dar un riego profundo el último día lectivo, escardar malas hierbas (evitan competencia por agua) y colocar la malla térmica o un acolchado ligero donde proceda para reducir la evaporación directa.</p>
+<p><strong>Durante los días sin clase:</strong> Combinar el sistema de riego por goteo/microtubos (regulado a dosis moderada y frecuencia ajustada a la temperatura de finales de marzo/abril) con 1 o 2 turnos breves voluntarios (coordinados por el docente y familias/alumnos de 4.º de ESO cercanos al centro) para comprobar que no haya fugas ni desconexiones en la toma de agua.</p>
+<h5>(c) Prevención y control ecológico de plagas primaverales (con alumnos de 4.º de ESO)</h5>
+<p><strong>Pulgón:</strong> Revisión semanal del envés de las hojas y brotes tiernos; favorecer fauna auxiliar (mariquitas, sírfidos) con las flores de caléndula y tagete. Si hay focos localizados, aplastar manualmente con suavidad o aplicar agua a presión suave/pulverización ecológica con el remanente presupuestario (p. ej., jabón potásico), evitando tratamientos químicos agresivos.</p>
+<p><strong>Caracoles y babosas:</strong> Muy activos tras lluvias primaverales y en zonas húmedas/sombreadas. Retirada manual a primera hora o al final de la jornada (con guantes si se prefiere) y mantenimiento de pasillos limpios sin refugios innecesarios junto a las parcelas.</p>
+<p><strong>Orugas:</strong> Inspección visual de hojas mordisqueadas y envés de hojas (especialmente en acelga, lechuga, col/brócoli si se incorporase y judía); retirada manual de larvas y puestas como práctica de observación biológica en el aula.</p>
+</div></details>
+</article>
+<article class="card" aria-labelledby="r4">
+<header class="card-head">
+<div><h3 id="r4">Respuesta 4</h3><p class="who">Claude Sonnet · mismo prompt que la respuesta 3</p></div>
+<p class="stake score"><span class="sr-only">Puntuación: </span><b>20</b><span aria-hidden="true">/</span><span class="sr-only"> de </span>20</p>
+</header>
+<p><strong>Prompt elegido y motivo:</strong> prompt 4, el que escribió Gemini tras el meta-prompt. Es el que obtuvo la puntuación más alta en Gemini (19/20): cumple los 5 bloques del formato, las cuentas de m² y de euros cuadran y los riesgos son los pedidos. Lo ejecutamos tal cual en Claude Sonnet, en un chat nuevo, sin el archivo .md ni ningún comentario.</p>
+<div class="actions"><a class="btn" href="https://claude.ai/share/09489775-069f-403f-ad28-adca647d2d0b">Abrir la conversación en Claude</a><a class="btn" href="respuesta-claude-sonnet.html">Ver la respuesta completa de Claude Sonnet (página interactiva)</a></div>
+<details><summary>Ver respuesta completa</summary><div class="answer">
+<p class="note">Claude respondió con una página interactiva. Aquí va su contenido en texto, resumido a partir del código de esa página.</p><p><strong>Formato:</strong> Claude no respondió con texto, sino con una página web interactiva (artefacto HTML «Un huerto de 20 m² en 21 semanas»): plano a escala del patio, regla de semanas, calendario de cultivos tipo Gantt, presupuesto con casillas, semáforo de heladas y tablas de riesgos. Abajo se recoge su contenido en texto.</p>
+<h4>1. Zonificación</h4><p>patio supuesto de 5 × 4 m con 5 bancales (B1 2,2 × 0,8 m; B2 2,2 × 1,2 m; B3 2,2 × 1,2 m; B4 2,2 × 0,8 m; B5 2,2 × 0,8 m), compostera de 2,2 × 0,8 m y pasillos de 0,6 m. Superficie de cultivo: 10,56 m². Total: 20 m².</p>
+<h4>2. Cultivos</h4>
+<div class="scroll" role="region" aria-label="Cultivos (respuesta 4)" tabindex="0">
+<table class="wide">
+<caption>Cultivos (respuesta 4)</caption>
+<thead><tr>
+<th scope="col">Cultivo</th>
+<th scope="col">Variedad</th>
+<th scope="col">Formato</th>
+<th scope="col">Bancal y m²</th>
+<th scope="col">Marco</th>
+<th scope="col">Siembra o trasplante</th>
+<th scope="col">Cosecha</th>
+</tr></thead><tbody>
+<tr><th scope="row">Habas</th><td>Aguadulce supersimonia</td><td>Semilla remojada 24 h</td><td>B1, 1,76 m²</td><td>2 filas a 30 cm, 20 cm entre plantas (22)</td><td>11/01</td><td>del 17/05 al 31/05</td></tr>
+<tr><th scope="row">Guisante</th><td>Lincoln</td><td>Semilla</td><td>B2, 1,32 m²</td><td>2 filas a 25 cm, semilla cada 6 cm</td><td>01/02</td><td>del 10/05 al 31/05</td></tr>
+<tr><th scope="row">Lechuga</th><td>Reina de Mayo</td><td>Plantel</td><td>B2, 1,32 m²</td><td>2 filas a 30 cm, 35 cm entre plantas (12)</td><td>22/02</td><td>del 19/04 al 26/04</td></tr>
+<tr><th scope="row">Rábano 1.º</th><td>Redondo escarlata</td><td>Semilla</td><td>B2, intercalado</td><td>Entre las filas de lechuga, 4 cm entre plantas</td><td>22/02</td><td>del 05/04 al 12/04</td></tr>
+<tr><th scope="row">Zanahoria</th><td>Parisina (redonda)</td><td>Semilla</td><td>B3, 1,32 m²</td><td>3 filas a 20 cm; aclarar a 4 cm</td><td>08/02</td><td>del 10/05 al 31/05</td></tr>
+<tr><th scope="row">Cebolleta</th><td>Stuttgarter</td><td>Bulbillos</td><td>B3, 1,32 m²</td><td>3 filas a 20 cm, 10 cm entre bulbos</td><td>01/03</td><td>del 17/05 al 31/05</td></tr>
+<tr><th scope="row">Espinaca</th><td>Gigante de invierno</td><td>Semilla</td><td>B4, 1,76 m²</td><td>4 filas a 20 cm; aclarar a 8-10 cm</td><td>18/01</td><td>del 15/03 al 05/04</td></tr>
+<tr><th scope="row">Fresa</th><td>Camarosa</td><td>Planta de raíz desnuda</td><td>B5, 0,88 m²</td><td>2 filas a 30 cm, 30 cm entre plantas (8)</td><td>18/01</td><td>del 10/05 al 31/05</td></tr>
+<tr><th scope="row">Acelga</th><td>Verde de penca blanca</td><td>Plantel</td><td>B5, 0,64 m²</td><td>40 × 40 cm (4 plantas)</td><td>30/03</td><td>del 17/05 al 31/05</td></tr>
+<tr><th scope="row">Caléndula</th><td>Pacific Beauty</td><td>Semilla</td><td>B5, 0,24 m²</td><td>2 filas a 15 cm (6 plantas)</td><td>08/03</td><td>del 17/05 al 31/05</td></tr>
+<tr><th scope="row">Lechuga 2.º ciclo</th><td>Reina de Mayo</td><td>Plantel</td><td>B4, 0,88 m²</td><td>25 × 27 cm (12 plantas)</td><td>05/04</td><td>del 17/05 al 31/05</td></tr>
+<tr><th scope="row">Rábano 2.º</th><td>Redondo escarlata</td><td>Semilla</td><td>B4, 0,88 m²</td><td>Fila cada 15 cm, 4 cm entre plantas</td><td>12/04</td><td>del 10/05 al 17/05</td></tr>
+<tr><th scope="row">Rábano 3.º</th><td>Redondo escarlata</td><td>Semilla</td><td>B2, 1,32 m²</td><td>Fila cada 15 cm, 4 cm entre plantas</td><td>26/04</td><td>del 24/05 al 31/05</td></tr>
+</tbody></table></div>
+<h4>3. Presupuesto</h4>
+<p>(Leroy Merlin, Verdecora y viveros; precios orientativos «sin consultar hoy en tienda»)</p>
+<div class="scroll" role="region" aria-label="Presupuesto (respuesta 4)" tabindex="0">
+<table class="wide">
+<caption>Presupuesto (respuesta 4)</caption>
+<thead><tr>
+<th scope="col">Concepto</th>
+<th scope="col">Cantidad</th>
+<th scope="col">Precio unitario</th>
+<th scope="col">Total</th>
+<th scope="col">Dónde</th>
+</tr></thead><tbody>
+<tr><th scope="row">Compost vegetal, saco de 50 L</th><td>8</td><td>4,95 €</td><td>39,60 €</td><td>Leroy Merlin o Verdecora</td></tr>
+<tr><th scope="row">Fibra de coco, bloque de 5 kg</th><td>2</td><td>4,50 €</td><td>9,00 €</td><td>Verdecora o Leroy Merlin</td></tr>
+<tr><th scope="row">Habas Aguadulce supersimonia, 100 g</th><td>1</td><td>2,50 €</td><td>2,50 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Guisante Lincoln, 100 g</th><td>1</td><td>2,50 €</td><td>2,50 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Espinaca Gigante de invierno</th><td>1</td><td>1,60 €</td><td>1,60 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Zanahoria Parisina</th><td>1</td><td>1,80 €</td><td>1,80 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Rábano Redondo escarlata, 10 g (3 siembras)</th><td>1</td><td>1,60 €</td><td>1,60 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Caléndula Pacific Beauty</th><td>1</td><td>1,60 €</td><td>1,60 €</td><td>Vivero o casa de semillas</td></tr>
+<tr><th scope="row">Plantel de lechuga Reina de Mayo, bandeja de 12</th><td>2</td><td>3,50 €</td><td>7,00 €</td><td>Vivero o Verdecora</td></tr>
+<tr><th scope="row">Plantel de acelga, bandeja de 6</th><td>1</td><td>2,50 €</td><td>2,50 €</td><td>Vivero o Verdecora</td></tr>
+<tr><th scope="row">Fresa Camarosa de raíz desnuda, pack de 10</th><td>1</td><td>7,50 €</td><td>7,50 €</td><td>Vivero o Verdecora</td></tr>
+<tr><th scope="row">Bulbillos de cebolla Stuttgarter, 500 g</th><td>1</td><td>3,50 €</td><td>3,50 €</td><td>Vivero o Leroy Merlin</td></tr>
+<tr><th scope="row">Manta térmica de 17 g/m², rollo de 2 × 10 m</th><td>2</td><td>8,50 €</td><td>17,00 €</td><td>Leroy Merlin o Verdecora</td></tr>
+<tr><th scope="row">Cañas de bambú de 150 cm, pack de 25</th><td>2</td><td>6,50 €</td><td>13,00 €</td><td>Leroy Merlin o Verdecora</td></tr>
+<tr><th scope="row">Cuerda de yute, 50 m</th><td>1</td><td>3,50 €</td><td>3,50 €</td><td>Leroy Merlin</td></tr>
+<tr><th scope="row">Etiquetas de madera, pack de 100</th><td>1</td><td>2,50 €</td><td>2,50 €</td><td>Verdecora</td></tr>
+<tr><th scope="row">Rotulador permanente resistente al agua</th><td>1</td><td>1,80 €</td><td>1,80 €</td><td>Papelería o Leroy Merlin</td></tr>
+<tr><th scope="row">Kit de goteo de 4 mm para garrafa</th><td>1</td><td>9,50 €</td><td>9,50 €</td><td>Leroy Merlin o Verdecora</td></tr>
+<tr><th scope="row">Termómetro digital de mínima y máxima</th><td>1</td><td>6,90 €</td><td>6,90 €</td><td>Leroy Merlin o supermercado</td></tr>
+</tbody></table></div>
+<p><strong>Total:</strong> 134,90 € con IVA. Remanente: 15,10 €. A coste 0 €: azadas, rastrillos, regaderas, palés para el compost, cartón y hojas, paja, dos garrafas de 25 L y pinzas.</p>
+<h4>4. Cronograma</h4><p>sesión de 120 min los lunes (si el lunes no es lectivo, el martes). Dos grupos trabajan 45 min en bancales y los otros dos en una estación de apoyo, y se cambian. Cada grupo tiene su bancal (A: B1, B: B2, C: B3, D: B4) y hay un grupo de guardia para B5.</p>
+<p><strong>Semana 1 (11/01), Suelo y habas:</strong> A: Azada a 25 cm, compost y fibra; sembrar habas. Estación: replantear con cuerda y estacas. B: Azada, compost y fibra. Estación: rotular bancales. C: Azada, compost y fibra. Estación: termómetro y cuaderno de campo. D: Azada, compost y fibra. Estación: montar compostera con palés. Guardia A: riego de B5 y lectura del termómetro.</p>
+<p><strong>Semana 2 (18/01), Espinaca y fresas:</strong> A: Arcos de caña y manta sobre B1. Estación: cartón y hojas en pasillos. B: Rastrillar B2. C: Rastrillar B3 y quitar piedras. Estación: escribir etiquetas. D: Sembrar espinaca (4 filas); arcos y manta. Guardia B: preparar B5 y plantar 8 fresas.</p>
+<p><strong>Semana 3 (25/01), Mantenimiento de invierno:</strong> A: Tutor perimetral de cañas y cuerda; escarda. B: Mullir B2 y marcar filas de guisante. C: Mullir B3 y marcar filas de zanahoria. D: Revisar manta y humedad de B4. Guardia C: acolchar fresas con paja.</p>
+<p><strong>Semana 4 (01/02), Guisantes:</strong> A: Escarda; vigilar nacimiento de habas (hacia el 05/02). B: Sembrar guisantes y clavar cañas. C: Preparar manta para la zanahoria. D: Riego y escarda de B4. Guardia D: riego de B5 si el suelo está seco.</p>
+<p><strong>Semana 5 (08/02), Zanahoria y previo al puente:</strong> A: Acolchar B1. B: Resembrar fallos de guisante. C: Sembrar 3 filas de zanahoria; manta. D: Riego profundo y acolchado de B4. Guardia A: riego profundo de B5 antes del puente.</p>
+<p><strong>Semana 6 (16/02), Aclareo de espinaca:</strong> A: Escarda. B: Buscar caracoles; riego. C: Comprobar manta; riego fino. D: Aclarar espinaca a 8-10 cm. Guardia B: revisar B5 tras el puente.</p>
+<p><strong>Semana 7 (22/02), Lechuga y rábano:</strong> A: Escarda y riego. B: Trasplantar 12 lechugas y sembrar rábano entre filas; manta. C: Escarda ligera y riego. D: Riego de B4. Guardia C: B5 con manta de noche.</p>
+<p><strong>Semana 8 (01/03), Cebolleta y tutores:</strong> A: Atar habas a la cuerda. B: Entutorar guisantes con cañas y cuerda. C: Plantar cebolleta en 3 filas. D: Aclareo final de espinaca. Guardia D: escarda de B5.</p>
+<p><strong>Semana 9 (08/03), Caléndula y aclareo:</strong> A: Escarda y riego. B: Escarda y riego. C: Aclarar zanahoria a 4 cm. D: Riego; vigilar espinaca. Guardia A: sembrar caléndula en B5.</p>
+<p><strong>Semana 10 (15/03), Primera cosecha y blindaje para Semana Santa:</strong> A: Acolchar B1 con paja (5 cm); arcos con lastre; riego profundo (26 L). B: Riego profundo de B2 (40 L) y goteo por gravedad. C: Riego profundo de B3 (40 L); acolchar. D: Cosechar espinaca; riego profundo de B4 (26 L). Guardia B: acolchar y regar B5 (26 L); reparto de visitas.</p>
+<p><strong>Semana 11 (22/03), Semana Santa:</strong> A: Sin sesión. B: Sin sesión. C: Sin sesión. D: Sin sesión. Guardia V: visitas voluntarias el martes 23/03 y el lunes 29/03.</p>
+<p><strong>Semana 12 (30/03), Vuelta y acelga:</strong> A: Buscar pulgón; quitar manta de día. B: Buscar caracoles; riego. C: Aclareo de B3 si hace falta. D: Cosechar espinaca. Guardia C: trasplantar 4 acelgas en B5.</p>
+<p><strong>Semana 13 (05/04), Cambio de ciclo en B4:</strong> A: Riego y escarda. B: Cosechar rábanos (1.º). C: Escarda y riego. D: Cosechar el resto de espinaca; 1 saco de compost; trasplantar 12 lechugas. Guardia D: B5 sin cambios.</p>
+<p><strong>Semana 14 (12/04), Rábano y despunte:</strong> A: Despuntar habas (pulgón). B: Cosechar rábanos restantes. C: Escarda y riego. D: Sembrar rábano en la mitad libre de B4. Guardia A: quitar manta de B5 de día; de noche hasta el 15/04.</p>
+<p><strong>Semana 15 (19/04), Primeras lechugas:</strong> A: Contar pulgones y mariquitas. B: Cosechar 6 lechugas. C: Aclarar cebolleta si está densa. D: Riego y escarda. Guardia B: paja bajo las fresas.</p>
+<p><strong>Semana 16 (26/04), Cambio de ciclo en B2:</strong> A: Escarda. B: Cosechar 6 lechugas; sembrar rábano (3.º). C: Riego y escarda. D: Riego. Guardia C: riego profundo de B5 antes del puente.</p>
+<p><strong>Semana 17 (04/05), Antes de cosechar:</strong> A: Comprobar vainas. B: Quitar manta; comprobar guisantes. C: Riego. D: Riego. Guardia D: revisar caracoles en B5.</p>
+<p><strong>Semana 18 (10/05), Cosecha 1:</strong> A: Primeras vainas tiernas (8 cm). B: Cosechar guisantes. C: Arranque de prueba de zanahoria. D: Cosechar rábano (2.º). Guardia A: primeras fresas maduras.</p>
+<p><strong>Semana 19 (17/05), Cosecha 2:</strong> A: Cosechar habas. B: Cosechar guisantes. C: Cosechar zanahoria y cebolleta. D: Cosechar lechuga y rábano. Guardia B: fresas, acelga y caléndula.</p>
+<p><strong>Semana 20 (24/05), Cosecha principal:</strong> A: Cosechar habas. B: Cosechar guisantes y rábano (3.º). C: Cosechar zanahoria y cebolleta. D: Cosechar el resto de lechuga. Guardia C: fresas, acelga y caléndula.</p>
+<p><strong>Semana 21 (31/05), Cierre:</strong> A: Cosecha final de B1; retirar cultivos al compost. B: Cosecha final de B2 y retirada. C: Cosecha final de B3 y retirada. D: Cosecha final de B4 y retirada. Guardia D: cosecha final de B5; pesada y degustación.</p>
+<h4>5. Riesgos</h4>
+<p>Días sin sesión:</p>
+<p><strong>Puente de febrero:</strong> del 08/02 al 16/02 (8 días). Riego profundo el 08/02 (10 L/m²), acolchado y manta. Sin visitas.</p>
+<p><strong>Semana Santa:</strong> del 15/03 al 30/03 (15 días). El protocolo de la lista de al lado.</p>
+<p><strong>Puente de mayo:</strong> del 26/04 al 04/05 (8 días). Riego profundo el 26/04 (15 L/m²), paja y goteo con una garrafa de 25 L.</p>
+<p><strong>Protocolo de Semana Santa (sesión del 15/03):</strong> riego profundo a 15 L/m², acolchado de 5 cm, arcos y manta con lastre, goteo por gravedad con 2 garrafas de 25 L y visitas de 15 minutos el 23/03 y el 29/03.</p>
+<p><strong>Heladas:</strong> semáforo según la mínima de AEMET (verde desde 3 °C, amarillo de 0 a 3 °C, rojo bajo 0 °C con segunda capa de manta) y temperatura que aguanta cada cultivo; la manta de 17 g/m² sube unos 2 °C.</p>
+<p><strong>Pulgón:</strong> Habas, guisante, lechuga y acelga; abril y mayo. <strong>Prevención:</strong> Caléndula en B5, despunte de habas el 12/04, sin exceso de compost. <strong>Alumnos:</strong> Chorro de agua, aplastar con guantes, contar pulgones y mariquitas. <strong>Solo docente:</strong> Jabón potásico al 2 % con más de 10 pulgones por brote.</p>
+<p><strong>Caracoles y babosas:</strong> Lechuga, acelga y guisante joven; marzo a mayo, tras lluvia. <strong>Prevención:</strong> Cáscara de huevo triturada o café molido alrededor; regar por la mañana. <strong>Alumnos:</strong> Trampas de tablón húmedo revisadas al empezar cada sesión; recogida con guantes. <strong>Solo docente:</strong> Fosfato férrico con más de 5 por m².</p>
+<p><strong>Orugas:</strong> Lechuga, acelga y espinaca; abril y mayo. <strong>Prevención:</strong> Manta sobre la lechuga hasta el 15/04; mirar el envés de las hojas. <strong>Alumnos:</strong> Recoger orugas y puestas a mano y soltarlas fuera del huerto. <strong>Solo docente:</strong> Bacillus thuringiensis con más de 3 orugas por lechuga.</p>
+</div></details>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="rubrica">
+<h2 id="rubrica"><span class="stake" aria-hidden="true">5</span><span class="sr-only">5. </span>Rúbrica y tabla de puntuaciones</h2>
+<div class="prose">
+<p>Cada criterio se puntúa de 1 a 5 (máximo 20).</p>
+<dl class="rubric"><div><dt>Adaptado a nuestros datos</dt><dd>usa la zona, el tipo de suelo, el agua, las fechas y el número de alumnos.</dd></div><div><dt>Cumple las restricciones</dt><dd>no supera 150 € y todo se cosecha antes del 1 de junio.</dd></div><div><dt>Cifras coherentes</dt><dd>el presupuesto suma bien y las plantas caben en 20 m².</dd></div><div><dt>Fechas válidas para Madrid</dt><dd>coinciden con el calendario del Ayuntamiento.</dd></div></dl>
+<p>Tabla de puntuaciones: los 3 primeros los puntuamos nosotros; Claude Sonnet, tras leer su respuesta.</p>
+</div>
+<div class="scores">
+<div class="scroll" role="region" aria-label="Puntuaciones de cada respuesta (de 1 a 5 por criterio, total sobre 20)" tabindex="0">
+<table id="tabla-puntuaciones">
+<caption>Puntuaciones de cada respuesta (de 1 a 5 por criterio, total sobre 20)</caption>
+<thead><tr>
+<th scope="col">Prompt / asistente</th>
+<th scope="col">Adaptado a nuestros datos</th>
+<th scope="col">Cumple restricciones</th>
+<th scope="col">Cifras coherentes</th>
+<th scope="col">Fechas válidas Madrid</th>
+<th scope="col">Total (/20)</th>
+</tr></thead><tbody>
+<tr><th scope="row">Prompt 1 (débil, Gemini)</th><td>1</td><td>1</td><td>1</td><td>2</td><td>5</td></tr>
+<tr><th scope="row">Prompt 2 (R-T-F, Gemini)</th><td>5</td><td>4</td><td>4</td><td>4</td><td>17</td></tr>
+<tr><th scope="row">Prompt 4 (meta-prompt, Gemini)</th><td>5</td><td>5</td><td>5</td><td>4</td><td>19</td></tr>
+<tr><th scope="row">Prompt 4 (Claude Sonnet)</th><td>5</td><td>5</td><td>5</td><td>5</td><td>20</td></tr>
+</tbody></table></div>
+<figure class="bars" aria-hidden="true">
+<ul><li><span class="bar-label">Prompt 1 (débil, Gemini)</span><span class="bar"><span style="width:25%"></span></span><b>5</b></li><li><span class="bar-label">Prompt 2 (R-T-F, Gemini)</span><span class="bar"><span style="width:85%"></span></span><b>17</b></li><li><span class="bar-label">Prompt 4 (meta-prompt, Gemini)</span><span class="bar"><span style="width:95%"></span></span><b>19</b></li><li><span class="bar-label">Prompt 4 (Claude Sonnet)</span><span class="bar"><span style="width:100%"></span></span><b>20</b></li></ul>
+<figcaption>Totales sobre 20, los mismos de la tabla.</figcaption>
+</figure>
+</div>
+</section>
+
+<section aria-labelledby="verificaciones">
+<h2 id="verificaciones"><span class="stake" aria-hidden="true">6</span><span class="sr-only">6. </span>Verificaciones</h2>
+<div class="verifs">
+<article class="verif">
+<h3>Afirmación 1 (respuesta del prompt 4, Gemini)</h3>
+<blockquote><p>«Semana 12 (lun 29/03): Semana Santa, periodo no lectivo».</p></blockquote>
+<p><strong>Fuente:</strong> <a href="https://www.madrid.es/UnidadesDescentralizadas/EducacionyJuventud/CentrosEducativosMunicipales/EscuelaDeCeramicaDeMoncloa/ficheros/Calendario%20Escolar%202026-2027.pdf">calendario escolar 2026-2027 publicado en madrid.es</a>. Las vacaciones de Semana Santa van del 19 al 29 de marzo de 2027, ambos inclusive, y las clases vuelven el martes 30 de marzo. La prensa lo confirma con las mismas fechas (<a href="https://www.eldiario.es/madrid/somos/calendario-escolar-2026-2027-madrid-curso-puentes-inicio-final-adelantado_1_13322933.html">elDiario.es</a>).</p>
+<p class="verdict"><span class="badge no">FALSA</span> La semana sin clase es la del 22 al 26 de marzo, en la que el plan pone la semana 11 (siembra de la 2.ª tanda y montaje del riego). Además, el plan pone sesiones el lunes 15 de febrero y el lunes 3 de mayo, que también son días no lectivos según el mismo calendario.</p>
+</article><article class="verif">
+<h3>Afirmación 2 (respuesta del prompt 2, Gemini)</h3>
+<blockquote><p>ajos sembrados a finales de enero y cosechados «a finales de mayo».</p></blockquote>
+<p><strong>Fuente:</strong> <a href="https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2022/02/Calendario_primavera.pdf">calendario de primavera del Programa de Huertos Escolares del Ayuntamiento de Madrid</a>. El ajo solo aparece como cosecha en junio.</p>
+<p class="verdict"><span class="badge no">FALSA</span> El ajo no cumple la restricción de cosecha antes del 1 de junio.</p>
+</article><article class="verif">
+<h3>Afirmación 3 (respuestas de los prompts 2 y 4, Gemini)</h3>
+<blockquote><p>un saco de 50 L de sustrato universal cuesta unos 9,50 €.</p></blockquote>
+<p><strong>Fuente:</strong> Leroy Merlin España, <a href="https://www.leroymerlin.es/productos/sustrato-plantacion-huerto-geolia-40l-25-86487845.html">ficha del sustrato de plantación/huerto GEOLIA 40 L + 25 % (50 L)</a>: 8,99 €.</p>
+<p class="verdict"><span class="badge si">VERDADERA</span> Con una diferencia de 0,51 €. El precio que usa la IA es realista.</p>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="comprobacion">
+<h2 id="comprobacion"><span class="stake" aria-hidden="true">7</span><span class="sr-only">7. </span>Comprobación del grupo 9: calendario de siembra</h2>
+<p class="prose">Comparamos el calendario que propone la respuesta mejor puntuada de Gemini (prompt 4) con el calendario oficial del Programa de Huertos Escolares del Ayuntamiento de Madrid (<a href="https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2023/01/Calendario_invierno-huertos-escolares-madrid.pdf">calendario de invierno</a> y <a href="https://diario.madrid.es/huertosescolares/wp-content/uploads/sites/46/2022/02/Calendario_primavera.pdf">calendario de primavera</a>). El PDF no rotula cada columna con su mes, así que la asignación de meses sigue el orden de las columnas.</p>
+<div class="scroll" role="region" aria-label="Calendario de siembra: respuesta del prompt 4 en Gemini frente al calendario del Ayuntamiento" tabindex="0">
+<table class="wide">
+<caption>Calendario de siembra: respuesta del prompt 4 en Gemini frente al calendario del Ayuntamiento</caption>
+<thead><tr>
+<th scope="col">Cultivo</th>
+<th scope="col">Lo que dice la IA (prompt 4, Gemini)</th>
+<th scope="col">Lo que dice el calendario del Ayuntamiento</th>
+<th scope="col">¿Sirve?</th>
+</tr></thead><tbody>
+<tr><th scope="row">Rábano</th><td>Siembra directa 18/01; cosecha 15-22/03. 2.ª tanda el 22/03</td><td>Siembra directa en enero y febrero; cosecha en abril y mayo</td><td>Sí</td></tr>
+<tr><th scope="row">Espinaca</th><td>Siembra directa 18/01; cosecha 12/04-10/05</td><td>Siembra directa en enero y febrero; cosecha en abril y mayo</td><td>Sí</td></tr>
+<tr><th scope="row">Guisante / tirabeque</th><td>Siembra directa 25/01; cosecha 26/04-24/05</td><td>Siembra directa en enero y febrero; cosecha en abril y mayo</td><td>Sí</td></tr>
+<tr><th scope="row">Acelga</th><td>Plantel 01/02; cosecha 19/04-24/05</td><td>Siembra directa en febrero; cosecha en abril y mayo</td><td>Sí (el plantel adelanta)</td></tr>
+<tr><th scope="row">Lechuga</th><td>Plantel 08/02; cosecha 12-26/04</td><td>Semillero en febrero y marzo; plantación en marzo; cosecha en abril y mayo</td><td>En parte: trasplante un mes antes, con malla</td></tr>
+<tr><th scope="row">Cebolleta</th><td>Plantel 08/02; cosecha 26/04-24/05</td><td>No aparece; la cebolla se planta en febrero y marzo y se cosecha en abril y mayo</td><td>Sí (por la cebolla)</td></tr>
+<tr><th scope="row">Judía verde</th><td>Siembra directa 05/04; cosecha 24-31/05</td><td>No aparece en siembras ni cosechas antes de junio</td><td>No respaldado</td></tr>
+</tbody></table></div>
+<p class="prose result">Resultado: de las 7 hortalizas del plan, 5 coinciden con el calendario oficial, la lechuga se trasplanta un mes antes de lo que indica (necesita la malla térmica) y la judía verde no tiene respaldo: el calendario no la siembra ni la cosecha antes de junio. Es el cultivo con más riesgo de incumplir la restricción del 1 de junio.</p>
+</section>
+
+<section aria-labelledby="conclusion">
+<h2 id="conclusion"><span class="stake" aria-hidden="true">8</span><span class="sr-only">8. </span>Conclusión</h2>
+<p class="prose conclusion">La tabla demuestra que la calidad del prompt decide la calidad de la respuesta. El prompt débil obtuvo 5/20: un plan genérico, sin presupuesto ni fechas para Madrid. Con la estructura R-T-F, datos reales y restricciones, la nota subió a 17/20. El prompt que escribió Gemini tras el meta-prompt llegó a 19/20 en Gemini y a 20/20 en Claude Sonnet, que además colocó bien la semana sin clase de Semana Santa. Que el mismo prompt funcione en dos asistentes distintos indica que la mejora viene sobre todo del prompt. Aun así, las verificaciones prueban que no basta con fiarse: Gemini situó mal la Semana Santa y propuso ajos y judía verde que en Madrid no se cosechan antes de junio. Solo el precio del sustrato resultó correcto. Sin comprobar los datos con fuentes oficiales, el huerto habría incumplido la restricción.</p>
+</section>
+
+<section aria-labelledby="uso-ia">
+<h2 id="uso-ia"><span class="stake" aria-hidden="true">9</span><span class="sr-only">9. </span>Uso de IA</h2>
+<!-- USO-IA -->
+<p class="prose">Usamos Claude (Anthropic) como apoyo para organizar el trabajo: con él establecimos un flujo de trabajo por fases que seguía punto por punto los requisitos de la práctica (prompt débil, prompt estructurado, meta-prompt, ejecución en un segundo asistente, rúbrica, verificaciones y conclusión). También nos ayudó a localizar las fuentes oficiales que usamos en las verificaciones (calendario del Programa de Huertos Escolares del Ayuntamiento de Madrid, calendario escolar 2026-2027 y precios de Leroy Merlin); los datos los comprobamos en las fuentes enlazadas. Además, con Claude maquetamos esta página web en HTML a partir de nuestro documento de trabajo. Las respuestas evaluadas son las que dieron Gemini y Claude Sonnet en las conversaciones enlazadas.</p>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap"><p>Grupo 9 · Práctica 13 · Curso 2026-2027</p></div></footer>
+<script>
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button.copy');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copiado'; }
+  catch { b.textContent = 'No se pudo copiar: selecciona el texto'; }
+  setTimeout(() => b.textContent = 'Copiar prompt', 2500);
+});
+// al imprimir se abren las respuestas para que salgan en papel
+addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => d.open = true));
+</script>
+</body>
+</html>
