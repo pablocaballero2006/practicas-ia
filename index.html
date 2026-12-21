@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prácticas de IA · Grupo 9</title>
+<meta name="description" content="Prácticas del grupo 9 para el módulo de aplicaciones e ingeniería de prompts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:wght@500;700&display=swap">
+<style>
+/* Paleta de huerto: tierra (texto), hoja (enlaces y títulos), paja (etiquetas de bancal). */
+:root {
+  --soil: #2B2118;
+  --paper: #F2F4EE;
+  --leaf: #2E5B3C;
+  --straw: #E0BE6E;
+  --muted: #4A5446;
+  --rule: #C3C9B8;
+  --panel: #FFFFFF;
+  --tint: #E6EADF;
+  --red: #6B2E1F;
+  --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--paper); color: var(--soil);
+  font: 400 clamp(1rem, .96rem + .2vw, 1.0625rem)/1.65 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+h1, h2, h3, h4, h5 { font-family: Bitter, Georgia, serif; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); font-weight: 700; display: flex; align-items: flex-start; gap: .75rem; margin-bottom: 1.5rem; }
+h3 { font-size: 1.3rem; font-weight: 700; }
+h4 { font-size: 1.08rem; font-weight: 700; margin: 1.6em 0 .5em; }
+h5 { font-size: 1rem; font-weight: 700; margin: 1.2em 0 .4em; color: var(--leaf); }
+p, ul, ol, dl, blockquote { margin: 0 0 1em; }
+ul, ol { padding-left: 1.3em; }
+li + li { margin-top: .35em; }
+a { color: var(--leaf); text-decoration-thickness: 1px; text-underline-offset: .18em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+a, button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--soil); outline-offset: 3px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--soil); color: #fff; padding: .6rem 1rem; z-index: 2; }
+.skip:focus { top: 1rem; }
+
+.wrap { max-width: 74rem; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.prose { max-width: var(--measure); }
+
+/* Etiqueta de bancal: el número de sección y la nota se marcan como las estacas del huerto. */
+.stake {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: 2.2em; padding: .15em .45em .55em; margin: 0;
+  background: var(--straw); color: var(--soil);
+  font-family: Bitter, Georgia, serif; font-weight: 700; line-height: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+h2 .stake { font-size: .8em; margin-top: -.1em; }
+
+/* Cabecera */
+.top { border-bottom: 1px solid var(--rule); padding-block: clamp(2rem, 5vw, 4rem) 0; }
+.top-grid { display: grid; gap: 2rem; align-items: center; }
+.crumb { font-size: .95rem; margin-bottom: .75rem; }
+.sub { font-family: Bitter, Georgia, serif; font-weight: 500; font-size: 1.1rem; color: var(--muted); margin: .75rem 0 1rem; }
+.lede { font-size: 1.15rem; max-width: 52ch; }
+h1 + .lede { margin-top: .75rem; }
+.plot { color: var(--muted); width: min(100%, 11rem); height: auto; justify-self: start; }
+@media (min-width: 52rem) {
+  .top-grid { grid-template-columns: 1fr auto; }
+  .plot { width: 15rem; justify-self: end; }
+}
+.toc { padding-block: 1.5rem 2rem; }
+.toc-title { font-family: Bitter, Georgia, serif; font-weight: 700; margin-bottom: .5rem; }
+.toc ol { margin: 0; padding-left: 1.6em; columns: 1; column-gap: 2.5rem; }
+.toc li { break-inside: avoid; margin: 0; }
+.toc a { display: block; padding-block: .55rem; min-height: 44px; }
+@media (min-width: 40rem) { .toc ol { columns: 2; } }
+@media (min-width: 64rem) { .toc ol { columns: 3; } }
+
+/* Secciones: ritmo variable, separadas por espacio y una línea fina. */
+main section { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--rule); }
+main section:first-child { border-top: 0; }
+section > h3, .prose h3 { margin: 1.8rem 0 .75rem; }
+
+/* Tablas */
+.scroll { overflow-x: auto; margin: 1.25rem 0 1.5rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; line-height: 1.45; }
+table.wide { min-width: 52rem; }
+caption { text-align: left; font-family: Bitter, Georgia, serif; font-weight: 700; padding: .75rem 1rem; caption-side: top; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .9rem; border-top: 1px solid var(--rule); }
+thead th { background: var(--tint); border-top: 0; font-weight: 700; }
+tbody th { font-weight: 700; }
+tr.total th, tr.total td { font-weight: 700; background: var(--tint); }
+td { font-variant-numeric: tabular-nums; }
+
+/* Prompts */
+.pblock { margin-top: 2.5rem; max-width: 60rem; }
+.pblock > h3 { margin-bottom: .25rem; }
+.who { color: var(--muted); margin-bottom: 1rem; }
+.prompt, .rtf-wrap { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+.prompt-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem .4rem .4rem 1rem; border-bottom: 1px solid var(--rule); background: var(--tint); font-family: Bitter, Georgia, serif; font-weight: 700; }
+pre {
+  margin: 0; padding: 1rem 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: .9rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; max-width: 90ch;
+}
+button.copy {
+  min-height: 44px; padding: .4rem .9rem; border: 2px solid var(--leaf); border-radius: 3px;
+  background: var(--panel); color: var(--leaf); font: 700 .95rem/1 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+button.copy:hover { background: var(--leaf); color: #fff; }
+button.copy:active { transform: translateY(1px); }
+.rtf { display: grid; gap: .5rem 2rem; padding: 1.1rem; border-top: 1px dashed var(--rule); }
+.rtf:first-of-type { border-top: 0; }
+.rtf-text { font: .92rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.rtf-text h4 { font: 700 1rem/1.2 Bitter, Georgia, serif; margin: 0 0 .5rem; color: var(--leaf); }
+.rtf-text p, .rtf-text ul { margin-bottom: .5em; }
+.rtf-note { margin: 0; font-size: .95rem; color: var(--soil); background: var(--tint); padding: .75rem .9rem; border-radius: 3px; align-self: start; }
+.rtf-note span { display: block; font-family: Bitter, Georgia, serif; font-weight: 700; color: var(--leaf); margin-bottom: .2rem; }
+@media (min-width: 56rem) { .rtf { grid-template-columns: minmax(0, 1fr) 17rem; } }
+
+/* Tarjetas de respuesta: misma estructura a propósito, para comparar las cuatro. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: clamp(1rem, 3vw, 1.75rem); }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.card-head .who { margin: .2rem 0 0; }
+.score { display: inline-flex; align-items: baseline; gap: .1em; font-size: 1rem; padding: .35em .7em .75em; }
+.score b { font-size: 1.6rem; }
+.card > p { max-width: var(--measure); margin-top: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .55rem 1rem;
+  border: 2px solid var(--leaf); border-radius: 3px; text-decoration: none; font-weight: 700; color: var(--leaf); background: var(--panel);
+  overflow-wrap: normal;
+}
+.btn:hover { background: var(--leaf); color: #fff; }
+.btn:active { transform: translateY(1px); }
+details { border-top: 1px solid var(--rule); }
+summary { min-height: 44px; display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--leaf); padding-top: .75rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 2px solid currentColor; border-radius: 2px; font: 700 1rem/1 system-ui, sans-serif; }
+details[open] summary::before { content: "−"; }
+summary:hover { text-decoration: underline; }
+.answer { padding-top: .5rem; }
+.answer > p, .answer > h4, .answer > h5 { max-width: var(--measure); }
+.answer > p { font-size: .97rem; }
+.answer p.grupo { margin-left: 1.25rem; padding-left: .9rem; border-left: 2px dotted var(--rule); }
+.note { font-size: .92rem; color: var(--muted); font-style: italic; }
+
+/* Rúbrica y notas */
+.rubric { display: grid; gap: .75rem; }
+.rubric div { padding: .75rem 1rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+.rubric dt { font-family: Bitter, Georgia, serif; font-weight: 700; }
+.rubric dd { margin: .2rem 0 0; }
+@media (min-width: 40rem) { .rubric { grid-template-columns: 1fr 1fr; } }
+.scores { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.bars { margin: 1.25rem 0; }
+.bars ul { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; gap: .9rem; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: 0; align-items: center; }
+.bar-label { grid-column: 1 / -1; font-size: .92rem; }
+.bar { height: 1.1rem; background: var(--tint); border-radius: 2px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--leaf); }
+.bars b { font-family: Bitter, Georgia, serif; font-size: 1.1rem; min-width: 2ch; text-align: right; }
+.bars figcaption { font-size: .9rem; color: var(--muted); }
+.scores { max-width: 60rem; }
+.bars { max-width: 40rem; }
+
+/* Verificaciones */
+.verifs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 64rem) { .verifs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.verif { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; display: flex; flex-direction: column; }
+.verif h3 { font-size: 1.05rem; margin-bottom: .75rem; }
+.verif blockquote { margin: 0 0 1rem; font-family: Bitter, Georgia, serif; font-size: 1.05rem; line-height: 1.45; }
+.verif blockquote p { margin: 0; }
+.verif > p { font-size: .95rem; }
+.verdict { margin-top: auto; margin-bottom: 0; padding-top: .75rem; border-top: 1px solid var(--rule); }
+.badge { display: inline-block; padding: .2rem .55rem; margin-right: .35rem; border-radius: 2px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+.badge.no { background: var(--red); }
+.badge.si { background: var(--leaf); }
+
+.result { font-weight: 700; }
+.conclusion { font-family: Bitter, Georgia, serif; font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); line-height: 1.6; max-width: 62ch; }
+
+.foot { border-top: 1px solid var(--rule); padding-block: 2rem; color: var(--muted); font-size: .95rem; }
+.foot p { margin: 0; }
+
+/* Portada del repositorio */
+.home { padding-block: 2.5rem 4rem; }
+.home-h { font-size: 1.3rem; }
+.home-list { list-style: none; padding: 0; max-width: 44rem; }
+.home-list a { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; text-decoration: none; color: var(--soil); }
+.home-list a:hover { border-color: var(--leaf); }
+.home-list a:hover strong { text-decoration: underline; }
+.home-list strong { font-family: Bitter, Georgia, serif; font-size: 1.15rem; color: var(--leaf); }
+.home-desc { display: block; margin-top: .25rem; }
+.home-list .stake { font-size: 1.1rem; }
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .skip, .toc, .copy, .plot, summary::before { display: none; }
+  .scroll { overflow: visible; border: 0; }
+  table.wide { min-width: 0; }
+  .verif, .rtf { break-inside: avoid-page; }
+  .btn { border: 0; padding: 0; min-height: 0; }
+  .btn::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere; }
+  main section { padding-block: 1.5rem; }
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Prácticas de IA</h1>
+<p class="lede">Trabajos del grupo 9 para el módulo de aplicaciones e ingeniería de prompts.</p>
+</div></header>
+<main class="wrap home">
+<h2 class="home-h">Prácticas publicadas</h2>
+<ul class="home-list">
+<li><a href="practica-13/"><span class="stake" aria-hidden="true">13</span><span><strong>Práctica 13. El laboratorio de prompts</strong><span class="home-desc">El plan de un huerto escolar de 20 m² en Madrid, pedido con cuatro prompts distintos.</span></span></a></li>
+</ul>
+</main>
+<footer class="foot"><div class="wrap"><p>Grupo 9 · Curso 2026-2027</p></div></footer>
+</body>
+</html>
